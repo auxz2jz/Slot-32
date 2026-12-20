@@ -1,0 +1,2 @@
+# Working instructions
+Before changes, read the canonical master instruction library (https://github.com/auxz2jz/master-instruction-library/blob/main/INSTRUCTION_INDEX.md) and PROJECT_MEMORY.md, then the relevant docs. Keep diagnostics and guided testing synchronized with actual features. Preserve user-verified baselines. Web implementation is root index.html; future native Android code belongs under android/ and has an independent baseline. Never commit user images or diagnostics.
