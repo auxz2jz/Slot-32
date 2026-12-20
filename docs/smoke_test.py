@@ -17,6 +17,7 @@ with tempfile.TemporaryDirectory() as td, sync_playwright() as p:
     page.wait_for_timeout(1000)
     print("demo:", {i:page.locator("#"+i).inner_text() for i in ("dots","tracked","groups","fps","latency","retention")})
     assert page.locator("#groups").inner_text()=="1"
+    page.locator('#advanced summary').click()
     page.get_by_label("Target mode").select_option("flat")
     page.wait_for_function("document.querySelector('#groups').textContent==='0'")
     page.get_by_role("button",name="Reset settings").click()
@@ -40,7 +41,7 @@ with tempfile.TemporaryDirectory() as td, sync_playwright() as p:
     with page.expect_download() as download:
         page.get_by_role("button",name="Export diagnostics").click()
     report=json.loads(Path(download.value.path()).read_text())
-    assert report["version"]=="0.1.1" and report["summary"]["metrics"]["count"]==3
+    assert report["version"]=="0.1.2" and report["summary"]["metrics"]["count"]==3
     assert report["guidedTest"]["overall"]=="PARTIAL"
     assert any(e["event"]=="REPORT_GENERATED" for e in report["events"])
     print("photo, settings, reset, guided test and local diagnostic export passed")

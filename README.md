@@ -1,6 +1,6 @@
 # Marker Tracking Lab — Slot-32
 
-**Web candidate v0.1.1.** A local-first, mobile-friendly experiment for bright-center, black-ring 3D-scanning reference markers and six-dot hemisphere clusters. No proprietary Creality software or scanner connection is needed.
+**Web candidate v0.1.2.** A local-first, mobile-friendly experiment for bright-center, black-ring 3D-scanning reference markers and six-dot hemisphere clusters. No proprietary Creality software or scanner connection is needed.
 
 ## Launch
 - Use GitHub Pages: Settings → Pages → Deploy from a branch → main, /(root). On successful deployment open https://auxz2jz.github.io/Slot-32/.
@@ -12,7 +12,7 @@
 1. Tap **Demo**: see 5 flat rings and 6 dots on a synthetic dome. The overlay should track 11 temporary IDs; one six-dot cluster should be outlined.
 2. Tap **Start camera**, grant permission, aim your phone at several real ring markers in even light and move slowly.
 3. Select **Dome targets (3–6 visible)** and aim at the six-dot marker. Adjust Dome span limit if the dots are too far apart or merged with nearby groups.
-4. Try changing Center brightness and Minimum ring contrast, and increase Analysis long edge (960/1280 px) for small distant targets.
+4. Adjust **Brightness** and **Ring contrast** directly beneath the video; they update as you drag. **Recover bright centers** is on by default and rescues near-white reflective centers surrounded by illuminated gray collars. Open **More live settings** for resolution, mode, size, dome span and overlays. Fullscreen includes the tuning panel; choose 960/1280 long edge for distant dots.
 5. Tap **Test This Version** for guided steps, and **Export diagnostics** to save one JSON report, including persistent event trace and test progress.
 
 ## What it measures
@@ -20,4 +20,4 @@ Image-space dot centers (bright connected components with ellipticity and sample
 
 Camera frames and media are processed on-device; diagnostic exports exclude pixels, source file names and marker coordinates. The public repository must not receive personal footage or raw diagnostic exports.
 
-Developer checks: `node docs/engine_test.js`; optional full browser smoke: `python docs/smoke_test.py` (Playwright, Pillow and Chromium required). The v0.1.0 field report proved camera access and diagnostic export on a phone (4.27 analysis FPS); hardware performance of v0.1.1 is pending. The 640 setting now means a 640 pixel LONG edge; use 960 or 1280 for small dots. A Light toggle is enabled only if the browser exposes torch capability. See PROJECT_MEMORY.md and docs/TESTING.md.
+Developer checks: `node docs/engine_test.js`; optional full browser smoke: `python docs/smoke_test.py` (Playwright, Pillow and Chromium required). The v0.1.0 field report proved camera access and diagnostic export on a phone (4.27 analysis FPS); hardware performance of v0.1.2 is pending. The 640 setting now means a 640 pixel LONG edge; use 960 or 1280 for small dots. A Light toggle is enabled only if the browser exposes torch capability. v0.1.1 field report negotiation was 30 FPS but delivered mean analysis 4.57 FPS; exact draw/capture timing now logged. v0.1.2 screenshot regression recovered the missed top marker; new physical-camera test pending. See PROJECT_MEMORY.md and docs/TESTING.md.

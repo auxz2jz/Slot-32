@@ -38,3 +38,19 @@ for(let i=0;i<distractor.length;i+=4){distractor[i]=distractor[i+1]=distractor[i
 for(let y=215;y<245;y++)for(let x=300;x<340;x++)if((x-320)**2+(y-230)**2<=100){const i=4*(y*w+x);distractor[i]=distractor[i+1]=distractor[i+2]=205;}
 assert.equal(E.detect(distractor,w,h,s).marks.length,0);
 console.log('PASS: three-visible-dot partial dome, rejects collinear cluster and bright circle without dark collar');
+// White reflective center surrounded by gray ring under direct light: normal threshold
+// joins center and collar; high-threshold recovery must isolate the center.
+const lit=new Uint8ClampedArray(w*h*4);
+for(let i=0;i<lit.length;i+=4){lit[i]=lit[i+1]=lit[i+2]=90;lit[i+3]=255}
+for(let y=200;y<=280;y++)for(let x=280;x<=360;x++){
+ const r2=(x-320)**2+(y-240)**2,i=4*(y*w+x);
+ if(r2<=20**2)lit[i]=lit[i+1]=lit[i+2]=176;
+ if(r2<=12**2)lit[i]=lit[i+1]=lit[i+2]=254;
+}
+const noRescue=E.detect(lit,w,h,{...s,highlights:false});
+const rescue=E.detect(lit,w,h,{...s,highlights:true});
+assert.equal(noRescue.marks.filter(m=>Math.hypot(m.x-320,m.y-240)<5&&m.r<15).length,0);
+assert.equal(rescue.marks.filter(m=>Math.hypot(m.x-320,m.y-240)<5&&m.r<15).length,1);
+assert.equal(rescue.highlightRecovered,1);
+assert.equal(E.detect(sample(),w,h,{...s,highlights:true}).marks.length,11);
+console.log('PASS: high-threshold recovery of gray-collar white center; no duplicate normal dots');
