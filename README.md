@@ -1,0 +1,23 @@
+# Marker Tracking Lab — Slot-32
+
+**Web candidate v0.1.0.** A local-first, mobile-friendly experiment for bright-center, black-ring 3D-scanning reference markers and six-dot hemisphere clusters. No proprietary Creality software or scanner connection is needed.
+
+## Launch
+- Use GitHub Pages: Settings → Pages → Deploy from a branch → main, /(root). On successful deployment open https://auxz2jz.github.io/Slot-32/.
+- Or serve the root with `python -m http.server 8000` and visit http://localhost:8000 on that computer. A remote phone generally requires HTTPS for camera access.
+- Download `index.html` to run the synthetic demo and local photo/video analysis. Camera permissions on local files vary by browser.
+- The web app is a single self-contained HTML file without outside libraries or image uploads.
+
+## First test
+1. Tap **Demo**: see 5 flat rings and 6 dots on a synthetic dome. The overlay should track 11 temporary IDs; one six-dot cluster should be outlined.
+2. Tap **Start camera**, grant permission, aim your phone at several real ring markers in even light and move slowly.
+3. Select **Six-dot dome clusters** and aim at the six-dot marker. Adjust Cluster spacing if the dots are too far apart or merged with nearby groups.
+4. Try changing Center brightness and Minimum ring contrast, and increase Analysis width (960/1280 px) for small distant targets.
+5. Tap **Test This Version** for guided steps, and **Export diagnostics** to save one JSON report, including persistent event trace and test progress.
+
+## What it measures
+Image-space dot centers (bright connected components with ellipticity and sampled dark-ring contrast), temporary motion-predicted IDs, nearby six-dot candidate groups, analysis frame rate, processing time, stable IDs and retention. A six-dot candidate is a proximity heuristic, not proof of dome identity. Fully/partially occluded targets, metallic glare, false positives, blur and crossing tracks can affect results. It is not a 3D pose solver, photogrammetry engine or scanner replacement. No known physical marker geometry has been supplied.
+
+Camera frames and media are processed on-device; diagnostic exports exclude pixels, source file names and marker coordinates. The public repository must not receive personal footage or raw diagnostic exports.
+
+Developer checks: `node docs/engine_test.js`; optional full browser smoke: `python docs/smoke_test.py` (Playwright, Pillow and Chromium required). Actual hardware verification is pending. See PROJECT_MEMORY.md and docs/TESTING.md.
