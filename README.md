@@ -1,6 +1,6 @@
 # Marker Tracking Lab — Slot-32
 
-**Web candidate v0.1.0.** A local-first, mobile-friendly experiment for bright-center, black-ring 3D-scanning reference markers and six-dot hemisphere clusters. No proprietary Creality software or scanner connection is needed.
+**Web candidate v0.1.1.** A local-first, mobile-friendly experiment for bright-center, black-ring 3D-scanning reference markers and six-dot hemisphere clusters. No proprietary Creality software or scanner connection is needed.
 
 ## Launch
 - Use GitHub Pages: Settings → Pages → Deploy from a branch → main, /(root). On successful deployment open https://auxz2jz.github.io/Slot-32/.
@@ -11,13 +11,13 @@
 ## First test
 1. Tap **Demo**: see 5 flat rings and 6 dots on a synthetic dome. The overlay should track 11 temporary IDs; one six-dot cluster should be outlined.
 2. Tap **Start camera**, grant permission, aim your phone at several real ring markers in even light and move slowly.
-3. Select **Six-dot dome clusters** and aim at the six-dot marker. Adjust Cluster spacing if the dots are too far apart or merged with nearby groups.
-4. Try changing Center brightness and Minimum ring contrast, and increase Analysis width (960/1280 px) for small distant targets.
+3. Select **Dome targets (3–6 visible)** and aim at the six-dot marker. Adjust Dome span limit if the dots are too far apart or merged with nearby groups.
+4. Try changing Center brightness and Minimum ring contrast, and increase Analysis long edge (960/1280 px) for small distant targets.
 5. Tap **Test This Version** for guided steps, and **Export diagnostics** to save one JSON report, including persistent event trace and test progress.
 
 ## What it measures
-Image-space dot centers (bright connected components with ellipticity and sampled dark-ring contrast), temporary motion-predicted IDs, nearby six-dot candidate groups, analysis frame rate, processing time, stable IDs and retention. A six-dot candidate is a proximity heuristic, not proof of dome identity. Fully/partially occluded targets, metallic glare, false positives, blur and crossing tracks can affect results. It is not a 3D pose solver, photogrammetry engine or scanner replacement. No known physical marker geometry has been supplied.
+Image-space dot centers (bright connected components with ellipticity and sampled dark-ring contrast), temporary motion-predicted IDs, compact three-to-six-dot dome candidate groups, analysis frame rate, processing time, stable IDs and retention. A six-dot candidate is a proximity heuristic, not proof of dome identity. Fully/partially occluded targets, metallic glare, false positives, blur and crossing tracks can affect results. It is not a 3D pose solver, photogrammetry engine or scanner replacement. Reference dimensions from the user-provided product image: 6 mm center, 10 mm outside ring (center/outer ratio 0.60); dome about 35.05 mm wide and 14.99 mm tall. The image does not establish exact marker angles or coordinates. A dome may show only 3–5 of its dots, and a candidate is not a verified dome identity.
 
 Camera frames and media are processed on-device; diagnostic exports exclude pixels, source file names and marker coordinates. The public repository must not receive personal footage or raw diagnostic exports.
 
-Developer checks: `node docs/engine_test.js`; optional full browser smoke: `python docs/smoke_test.py` (Playwright, Pillow and Chromium required). Actual hardware verification is pending. See PROJECT_MEMORY.md and docs/TESTING.md.
+Developer checks: `node docs/engine_test.js`; optional full browser smoke: `python docs/smoke_test.py` (Playwright, Pillow and Chromium required). The v0.1.0 field report proved camera access and diagnostic export on a phone (4.27 analysis FPS); hardware performance of v0.1.1 is pending. The 640 setting now means a 640 pixel LONG edge; use 960 or 1280 for small dots. A Light toggle is enabled only if the browser exposes torch capability. See PROJECT_MEMORY.md and docs/TESTING.md.

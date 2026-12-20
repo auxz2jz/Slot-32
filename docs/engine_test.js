@@ -10,7 +10,7 @@ function sample(shift=0,occlude=false){
  function disc(x,y,r,col,flat=1){for(let py=Math.max(0,Math.floor(y-r-1));py<=Math.min(h-1,y+r+1);py++)for(let px=Math.max(0,Math.floor(x-r-1));px<=Math.min(w-1,x+r+1);px++){if(((px-x)/r)**2+((py-y)/(r*flat))**2<=1){const i=4*(py*w+px);a[i]=a[i+1]=a[i+2]=col}}}
  const dot=(x,y,r,flat=1)=>{disc(x,y,r*1.65,15,flat);disc(x,y,r,232,flat)};
  for(const [x,y,r] of [[85,105,8],[195,115,10],[109,200,7],[189,268,9],[70,340,8]])dot(x+shift,y,r);
- for(let i=0;i<6;i++){if(occlude&&i===0)continue;const a=i*Math.PI/3;dot(480-shift+61*Math.cos(a),235+61*Math.sin(a),i%2?8:9,.82+.12*Math.sin(a))}
+ for(let i=0;i<6;i++){if(occlude&&i===0)continue;const a=i*Math.PI/3;dot(480-shift+43*Math.cos(a),235+43*Math.sin(a),i%2?8:9,.82+.12*Math.sin(a))}
  return a;
 }
 let d=E.detect(sample(),w,h,s);
@@ -25,3 +25,16 @@ const recovered=tr.update(E.detect(sample(16),w,h,s).marks);assert.deepEqual(rec
 const blank=new Uint8Array(w*h*4);blank.fill(180);assert.equal(E.detect(blank,w,h,s).marks.length,0);
 tr.reset();assert.equal(tr.tracks.length,0);assert.equal(tr.next,1);
 console.log('PASS: 11 detections, 6-dot group, motion ID continuity, short occlusion recovery, blank rejection, reset');
+// Partial dome views must be usable, and a line of flat dots must not be called a dome.
+const full=clusters.find(g=>g.complete);
+const three=full.dots.filter((_,i)=>i%2===0);
+const partial=E.clusters(three,s.spacing);
+assert.equal(partial.length,1);assert.equal(partial[0].dots.length,3);assert.equal(partial[0].complete,false);
+const collinear=[0,1,2,3].map(i=>({x:100+i*18,y:120,r:8,a:8,b:8}));
+assert.equal(E.clusters(collinear,s.spacing).length,0);
+// Model a bright circular distractor on a lighter background without a black collar.
+const distractor=new Uint8ClampedArray(w*h*4);
+for(let i=0;i<distractor.length;i+=4){distractor[i]=distractor[i+1]=distractor[i+2]=145;distractor[i+3]=255}
+for(let y=215;y<245;y++)for(let x=300;x<340;x++)if((x-320)**2+(y-230)**2<=100){const i=4*(y*w+x);distractor[i]=distractor[i+1]=distractor[i+2]=205;}
+assert.equal(E.detect(distractor,w,h,s).marks.length,0);
+console.log('PASS: three-visible-dot partial dome, rejects collinear cluster and bright circle without dark collar');
