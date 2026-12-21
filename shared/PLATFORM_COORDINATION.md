@@ -8,3 +8,5 @@ F-005: Local-only processing, version-specific diagnostics, no camera pixels or 
 Version and hardware verification are independent between platforms.
 
 F-006: Distinguish tracking threshold controls from actual camera exposure. v0.1.1 Android adds capability-gated automatic/assisted/manual exposure and torch strength, reports requested and actual capture settings plus near-white proxy, and inline help. Web source remains unchanged; platform capability differences are expected.
+
+F-007: Android v0.1.2 candidate introduces a separate top-anchored dome identity layer, approximate side-slot labels and pose, explicit uncertain labels/phase epochs, flat-like classification and diagnostic counts. Estimated geometry is adjustable; identical domes or extended occlusion cannot guarantee identity. Device test pending. Web root unchanged.

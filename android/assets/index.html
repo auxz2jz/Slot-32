@@ -20,7 +20,7 @@
 .tune-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 7px}.tune-tabs button{min-height:35px;font-size:13px;padding:5px 8px}.tune-tabs button[aria-selected=true]{background:#234e42;border-color:var(--green);color:#b7ffdf}.help{color:var(--muted);font-size:11px;line-height:1.35;margin:0 0 6px}.help strong{color:var(--text)}.tune-row output{min-width:0}.tune-row.camera-row{grid-template-columns:106px minmax(54px,1fr) 61px}.camera-state{background:#10191f;border:1px solid #34414b;border-radius:8px;padding:8px;font-size:12px;margin:6px 0}.camera-state strong{display:block;color:var(--green);font-size:12px}.camera-state p{margin:3px 0}.tune-row input:disabled{opacity:.36}.tune-opt input:disabled{opacity:.4}.mode-help{color:var(--blue);font-size:12px;line-height:1.35;margin:5px 0}.tuning [hidden]{display:none!important}.camera-panel select{padding:7px 8px}.camera-panel label{margin-top:5px}.camera-panel .tune-row label{margin:0}.camera-panel .tune-opt label{margin:0}.tune-row .unit{font-size:10px}.tune-row label{color:var(--text)}
 @media(max-width:800px) and (orientation:portrait){.monitor:not(:fullscreen) .tuning{max-height:36vh;overflow:auto;overscroll-behavior:contain}}.tuning .advanced-content{max-height:none;overflow:visible}.monitor:fullscreen .advanced-content{max-height:none}
 </style></head><body>
-<header><div><h1>Marker Tracking Lab</h1><div class="version">Slot-32 · Android v0.1.1 candidate</div></div><div class="status"><span id="lamp" class="lamp"></span><span id="status">Ready</span></div></header>
+<header><div><h1>Marker Tracking Lab</h1><div class="version">Slot-32 · Android v0.1.2 candidate</div></div><div class="status"><span id="lamp" class="lamp"></span><span id="status">Ready</span></div></header>
 <main><section class="left">
 <div class="card live"><div id="monitor" class="monitor"><div class="bar"><strong id="sourceLabel">Live tracking</strong><button id="full" style="min-height:34px;padding:5px 10px;font-size:12px">Fullscreen</button></div><div class="viewer" id="viewer"><canvas id="screen" width="640" height="480" aria-label="Camera or test image with marker overlays"></canvas><div id="focusBox" class="focus-box" hidden></div><span class="overlay-help" id="info">Select a source to begin</span></div>
 <div class="tuning">
@@ -35,10 +35,13 @@
 <div class="tune-row"><label for="spacing">Dome span limit</label><input id="spacing" type="range" min="2" max="16" step=".5" value="6" aria-label="Dome span limit in marker diameters"><output id="spacingOut"></output></div><p class="help">Maximum separation for grouping dots into a possible dome, measured in projected dot diameters. Lower separates nearby domes; higher joins spread-out dots.</p>
 <div class="tune-opt"><label for="highlights"><input type="checkbox" id="highlights" checked> Recover bright centers</label><button id="defaults" style="min-height:28px;padding:4px 9px;font-size:11px">Reset tracking</button></div><p class="help">Recover bright centers tries a second threshold to separate a near-white center from a gray ring. It cannot restore clipped image detail.</p>
 <div class="tune-opt"><label for="strictEdge"><input type="checkbox" id="strictEdge"> Require visible outer ring (flat light background)</label></div><p class="help">Rejects dots without a distinct outer ring edge. Useful on light sticker sheets; leave off for black domes.</p><details class="advanced" id="advanced"><summary>Target mode, resolution & overlays</summary><div class="advanced-content">
-<div class="advanced-grid"><div><label for="mode">Target mode</label><select id="mode"><option value="flat">Flat ring markers</option><option value="dome">Dome targets (3–6 visible)</option><option value="both" selected>Both</option></select></div><div><label for="resolution">Analysis long edge</label><select id="resolution"><option value="480">480 px · fast</option><option value="640" selected>640 px · balanced</option><option value="960">960 px · small dots</option><option value="1280">1280 px · detail</option></select></div></div>
+<div class="advanced-grid"><div><label for="mode">Target mode</label><select id="mode"><option value="flat">Flat ring markers</option><option value="dome">Dome targets</option><option value="both" selected>Both · auto classify</option></select></div><div><label for="resolution">Analysis long edge</label><select id="resolution"><option value="480">480 px · fast</option><option value="640" selected>640 px · balanced</option><option value="960">960 px · small dots</option><option value="1280">1280 px · detail</option></select></div></div>
 
 <div class="tune-opt"><label for="ids"><input type="checkbox" id="ids" checked> Marker IDs</label><label for="trails"><input type="checkbox" id="trails" checked> Trails</label></div>
-<p class="markerref">6 mm center / 10 mm outer ring · 35 × 15 mm dome. Flat mode disables dome grouping; Dome and Both enable tentative grouping. Higher resolution distinguishes smaller dots but costs speed. IDs identify temporary tracks; trails display recent motion.</p></div></details>
+<p class="markerref">6 mm center / 10 mm outer ring · 35 × 15 mm dome. Flat mode disables dome grouping; Dome and Both enable tentative grouping. Higher resolution distinguishes smaller dots but costs speed. IDs identify temporary flat tracks or dome-local markers; trails display recent motion.</p>
+<div class="tune-opt"><label for="domeModel"><input type="checkbox" id="domeModel" checked> Approximate dome geometry &amp; side IDs</label></div><p class="help">Assumes one top and five spaced side markers. A model fit shows estimated tilt and rotation phase, not a calibrated pose. Turn off if your ring layout is different.</p>
+<div class="tune-row camera-row"><label for="sideRadius">Side ring radius</label><input type="range" id="sideRadius" min="9" max="17.5" step=".5" value="13.5"><output id="sideRadiusOut"></output></div><p class="help">Approximate distance from dome axis to side-dot centers (mm). Affects the fitted side positions, not marker detection.</p>
+<div class="tune-row camera-row"><label for="sideDrop">Side dot drop</label><input type="range" id="sideDrop" min="2" max="14.5" step=".5" value="7"><output id="sideDropOut"></output></div><p class="help">Approximate vertical distance below the top marker (mm). Adjust only if the fitted model is consistently wrong. Changing model resets dome IDs.</p></div></details>
 </div>
 <div id="cameraPanel" class="camera-panel" role="tabpanel" aria-labelledby="cameraTab" hidden>
 <div class="tunehead"><strong>Real camera exposure</strong><span class="live-indicator">Camera2</span></div>
@@ -63,14 +66,14 @@
 <p class="help" id="torchHelp">Controls actual LED intensity when the camera hardware supports it. Lower the level to reduce reflections; turn on the light to see the effect.</p>
 <div class="camera-state" aria-live="off"><strong>Actual camera reading</strong><p id="cameraReadout">Waiting for camera.</p><p id="exposureStatus">No camera active.</p><p id="clippingReadout">Clipping: —</p></div>
 <p class="help">Near-white pixels are a warning, not proof of sensor clipping. Start with a low light level or −1 to −2 EV; keep the black outer ring clearly visible.</p>
-</div></div></div><div class="bar legend"><span class="green">● Detected marker / ID</span><span class="blue">○ Six-dot candidate (rare full view)</span><span class="orange">◌ Possible dome (3–5 visible)</span></div></div>
+</div></div></div><div class="bar legend"><span class="green">● Detected marker / ID</span><span class="blue">○ Model-supported dome</span><span class="orange">◌ Candidate / top-only</span></div></div>
 <div id="error" role="alert" hidden></div>
-<div class="controls"><button class="primary" id="camera">Start camera</button><button id="demo">Demo</button><button id="torch" disabled>Light unavailable</button><button id="open">Open photo/video</button><button id="stop" disabled>Stop</button><input type="file" id="file" accept="image/*,video/*" hidden></div>
+<div class="controls"><button class="primary" id="camera">Start camera</button><button id="demo">Demo</button><button id="domeDemo">Dome rotation demo</button><button id="torch" disabled>Light unavailable</button><button id="open">Open photo/video</button><button id="stop" disabled>Stop</button><input type="file" id="file" accept="image/*,video/*" hidden></div>
 <div class="metrics"><div class="metric"><strong id="dots">0</strong><span>Visible dots</span></div><div class="metric"><strong id="tracked">0</strong><span>Stable IDs</span></div><div class="metric"><strong id="groups">0</strong><span id="domeCounts">Dome candidates</span></div><div class="metric"><strong id="fps">—</strong><span>Analysis FPS</span></div><div class="metric"><strong id="latency">—</strong><span>Processing ms</span></div><div class="metric"><strong id="retention">—</strong><span>ID retention</span></div><div class="metric"><strong id="res">—</strong><span>Analysis long edge</span></div><div class="metric"><strong id="quality">—</strong><span>Mean contrast</span></div></div>
-<div class="card"><h2>Tracking test</h2><p class="muted sub">Aim at the flat targets or a six-dot dome. Move slowly, change distance and rotate the object. Marker numbers are temporary image-space IDs, not permanent marker identities.</p><div class="controls"><button id="reset">Reset IDs</button><button id="test">Test This Version</button></div><section id="guide" hidden><hr style="border:0;border-top:1px solid var(--border)"><strong id="stepTitle"></strong><p id="stepText"></p><p class="muted sub" id="stepEvidence"></p><textarea id="notes" rows="2" placeholder="Optional test notes (avoid personal info)"></textarea><div class="controls" style="margin-top:8px"><button id="pass" class="primary">Looks correct / pass</button><button id="fail">Expected behavior failed</button><button id="next" hidden>Next step</button><button id="cancelTest">End test</button></div></section></div>
+<div class="card" id="domeStatusCard"><strong>Dome tracking</strong><p id="domeStatus" class="muted sub">Start camera or dome demo.</p><p class="help">D1-T = top of dome 1; D1-S1 = estimated side slot. D1-? = uncertain dot. E2 means new phase reference after loss; old side identity was not confirmed.</p></div><div class="card"><h2>Tracking test</h2><p class="muted sub">Aim at the flat targets or a six-dot dome. Move slowly, change distance and rotate the object. Marker numbers are temporary image-space IDs, not permanent marker identities.</p><div class="controls"><button id="reset">Reset IDs</button><button id="test">Test This Version</button></div><section id="guide" hidden><hr style="border:0;border-top:1px solid var(--border)"><strong id="stepTitle"></strong><p id="stepText"></p><p class="muted sub" id="stepEvidence"></p><textarea id="notes" rows="2" placeholder="Optional test notes (avoid personal info)"></textarea><div class="controls" style="margin-top:8px"><button id="pass" class="primary">Looks correct / pass</button><button id="fail">Expected behavior failed</button><button id="next" hidden>Next step</button><button id="cancelTest">End test</button></div></section></div>
 </section><aside class="right">
 <div class="card"><h2>Diagnostics</h2><div class="controls"><button class="primary grow" id="export">Export diagnostics</button><button id="copy">Copy</button><button id="fresh">New diagnostic session</button></div><p class="muted sub">Exports separate the current session from previous sessions of this version. New session clears retained diagnostic events, not tracking. All processing stays on your device. Exports contain settings, counts, errors and test results, not camera frames or coordinates.</p><details><summary>Live event log</summary><pre id="events"></pre></details></div>
-</aside></main><footer>Experimental two-dimensional tracking only · No metric 3D pose, object scan or scanner integration.</footer>
+</aside></main><footer>Experimental marker tracking · Approximate dome tilt/phase only, not calibrated 3D pose or scanner integration.</footer>
 <script id="engine">
 'use strict';
 const Engine=(()=>{
@@ -220,6 +223,221 @@ const Engine=(()=>{
  return {detect,Tracker,clusters};
 })();
 </script>
+<script id="dome-engine">
+// An approximate orthographic model, NOT a calibrated 3D pose solver.
+// Default geometry: 6 mm centers, 35.05 x 14.99 mm dome, assumed top + five side markers.
+const DomeEngine=(()=>{
+ const TAU=Math.PI*2, PERIOD=TAU/5, DEG=180/Math.PI;
+ const clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
+ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ const major=m=>Math.max(.5,m.a||m.r||.5);
+ const ratio=m=>clamp((m.b||m.r||.5)/major(m),.01,1);
+ const mod=(v,p)=>((v%p)+p)%p;
+ const wrap=(v,p=TAU)=>mod(v+p/2,p)-p/2;
+ const center=ms=>({x:ms.reduce((v,m)=>v+m.x,0)/ms.length,y:ms.reduce((v,m)=>v+m.y,0)/ms.length});
+ // Compare doubled-angle anisotropy vectors; circular markers have no reliable axis.
+ function diversity(ms){
+  let max=0;const a=ms.map(m=>[(1-ratio(m))*Math.cos(2*(m.angle||0)),(1-ratio(m))*Math.sin(2*(m.angle||0))]);
+  for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)max=Math.max(max,Math.hypot(a[i][0]-a[j][0],a[i][1]-a[j][1]));
+  return max;
+ }
+ function makeGroup(dots,fit=null,kind='candidate'){
+  const c=center(dots),r=Math.max(...dots.map(m=>dist(m,c)+major(m)*10/6));
+  return {dots,x:c.x,y:c.y,r,complete:dots.length===6,fit,kind,diversity:diversity(dots)};
+ }
+ // Estimate a tilted top circle's projected major/minor basis. Both signs
+ // of the projected normal are evaluated because an ellipse cannot resolve that sign.
+ function bases(top,prior){
+  const c=ratio(top);if(c<.47)return [];
+  const angle=c>.93?0:(top.angle||0);
+  let a=angle;if(prior&&Number.isFinite(prior.basis))a+=Math.PI*Math.round((prior.basis-a)/Math.PI);
+  const list=[];
+  for(const sign of (c>.985?[1]:[1,-1])){
+   const b=a+(sign===-1?Math.PI:0);
+   list.push({angle:b,c,ca:Math.cos(b),sa:Math.sin(b),sin:Math.sqrt(Math.max(0,1-c*c)),scale:major(top)/3});
+  }
+  return list;
+ }
+ function project(top,b,r,drop,phase){
+  const u=r*Math.cos(phase),v=r*Math.sin(phase)*b.c-drop*b.sin;
+  return {x:top.x+b.scale*(b.ca*u-b.sa*v),y:top.y+b.scale*(b.sa*u+b.ca*v)};
+ }
+ // Fit the unknown rotational phase of an assumed five-point side ring.
+ // Real marker spacing and surface geometry may deviate; require multiple inliers.
+ function fitAnchor(top,marks,s,prior=null){
+  const radius=clamp(+s.sideRadius||13.5,9,17.5),drop=clamp(+s.sideDrop||7,2,14.9);
+  const a=major(top),limit=Math.min(s.spacing*2*a*1.35,(radius+drop+5)*a/3);
+  const options=marks.filter(m=>m.id!==top.id&&dist(m,top)<=limit&&major(m)/a>=.52&&major(m)/a<=1.65).sort((x,y)=>dist(x,top)-dist(y,top)).slice(0,12);
+  if(options.length<2)return null;
+  let best=null;
+  for(const b of bases(top,prior)){
+   const pts=[];
+   for(const m of options){
+    const dx=(m.x-top.x)/b.scale,dy=(m.y-top.y)/b.scale;
+    const u=dx*b.ca+dy*b.sa,v=(-dx*b.sa+dy*b.ca+drop*b.sin)/b.c;
+    const rad=Math.hypot(u,v);if(Math.abs(rad-radius)>4.8)continue;
+    pts.push({m,phi:Math.atan2(v,u)});
+   }
+   for(const p of pts){
+    // Average the phase using fivefold circular symmetry, then fit distinct slots.
+    let cx=0,cy=0;for(const q of pts){if(Math.abs(wrap(q.phi-p.phi,PERIOD))>PERIOD*.27)continue;cx+=Math.cos(q.phi*5);cy+=Math.sin(q.phi*5)}
+    const phase=mod(Math.atan2(cy,cx)/5,PERIOD),possible=[];
+    for(const q of pts){
+     const slot=mod(Math.round((q.phi-phase)/PERIOD),5);
+     if(Math.abs(wrap(q.phi-phase,PERIOD))>PERIOD*.27)continue;
+     const xy=project(top,b,radius,drop,phase+slot*PERIOD),err=dist(q.m,xy)/(b.scale*radius);
+     if(err<=.30)possible.push({m:q.m,slot,err});
+    }
+    possible.sort((x,y)=>x.err-y.err);const used=new Set(),hits=[];
+    for(const q of possible){if(!used.has(q.slot)){used.add(q.slot);hits.push(q)}}
+    if(hits.length<2)continue;
+    const dots=[top,...hits.map(q=>q.m)],div=diversity(dots);
+    if(div<.14)continue; // planar sticker patterns are not evidence of a curved dome
+    // Shape location consistency: no all-in-a-line fits.
+    const q=center(dots);let xx=0,yy=0,xy=0;for(const p of dots){const x=p.x-q.x,y=p.y-q.y;xx+=x*x;yy+=y*y;xy+=x*y}
+    if(xx+yy<2*a*a||Math.hypot(xx-yy,2*xy)/(xx+yy)>.985)continue;
+    const residual=hits.reduce((v,q)=>v+q.err,0)/hits.length;
+    const basisPenalty=prior?Math.min(1,Math.abs(wrap(b.angle-prior.basis))/.7)*.65:0;
+    const score=hits.length*2.5 + div*1.5 + ratio(top)*.6-residual*5-basisPenalty;
+    if(!best||score>best.score)best={top,side:hits,phase,basis:b.angle,tilt:Math.acos(b.c)*DEG,scale:b.scale,residual,score,radius,drop,dots,diversity:div};
+   }
+  }
+  return best;
+ }
+ function candidates(marks,s,trackList=[],demo=false){
+  if(s.mode==='flat')return {groups:[],flatLike:marks.filter(m=>m.outerEdge>=.45).length};
+  const used=new Set(),groups=[];
+  if(s.domeModel!==false&&!demo&&marks.length<=100){
+   const fits=[];
+   // Preserve already-supported top anchors ahead of competing nearby fits.
+   const anchors=new Map(trackList.filter(t=>t.topId!=null&&t.model).map(t=>[t.topId,t]));
+   for(const m of marks){const t=anchors.get(m.id),fit=fitAnchor(m,marks,s,t?.model);if(fit)fits.push({...fit,rank:fit.score+(t?4:0)})}
+   fits.sort((a,b)=>b.rank-a.rank);
+   for(const fit of fits){if(fit.dots.some(m=>used.has(m.id)))continue;
+    const competing=fits.find(x=>x.top.id!==fit.top.id&&x.dots.filter(m=>fit.dots.some(d=>d.id===m.id)).length>=Math.min(3,fit.dots.length)&&Math.abs(x.rank-fit.rank)<.30);
+    if(competing&&!anchors.has(fit.top.id))continue; // ambiguous initial top; fall back to an unconfirmed cluster
+    for(const d of fit.dots)used.add(d.id);groups.push(makeGroup(fit.dots,fit,'model'));
+   }
+  }
+  // Proximity fallback preserves partial groups even where the assumed model is not a fit.
+  // Existing top anchor can support a group through changing side visibility.
+  const remaining=marks.filter(m=>!used.has(m.id));
+  for(const g of Engine.clusters(remaining,s.spacing)){
+   const div=diversity(g.dots);
+   if(s.mode==='both'&&!demo&&div<.14&&!trackList.some(t=>t.topId!=null&&g.dots.some(d=>d.id===t.topId)))continue;
+   if(g.dots.some(m=>used.has(m.id)))continue;
+   g.dots.forEach(m=>used.add(m.id));groups.push({...g,fit:null,kind:'candidate',diversity:div});
+  }
+  const flatLike=marks.filter(m=>!used.has(m.id)&&m.outerEdge>=.45).length;
+  return {groups,flatLike};
+ }
+ class Tracker{
+  constructor(){this.reset()}
+  reset(){this.tracks=[];this.next=1;this.stats={created:0,reacquired:0,sideReturns:0,phaseResets:0,ambiguous:0};this.lastTime=0}
+  suspend(){this.tracks=[]} // never recycle IDs within the session
+  transform(tf){for(const t of this.tracks){const p=tf.point(t),v=tf.vector(t.vx,t.vy);t.x=p.x;t.y=p.y;t.r*=tf.fit;t.vx=v.x;t.vy=v.y;if(t.top){t.top={...t.top,...tf.point(t.top)}}if(t.model){t.model.basis+=tf.angle;t.model.scale*=tf.fit}}}
+  match(g,t,now){
+   const gap=Math.max(0,now-t.lastSeen),pred={x:t.x+t.vx*Math.min(gap,180),y:t.y+t.vy*Math.min(gap,180)};
+   const d=dist(g,pred),radius=Math.max(g.r,t.r,8),shared=g.dots.filter(m=>t.ids.has(m.id)).length;
+   const anchor=t.topId!=null&&g.dots.some(m=>m.id===t.topId);
+   const size=g.r/Math.max(1,t.r);
+   if(anchor&&dist(g,t)<radius*3.5)return {cost:d/radius*.35-4,anchor,shared};
+   if(gap>1200||size<.42||size>2.4||d>radius*(shared?1.8:.90))return null;
+   return {cost:d/radius+Math.abs(Math.log(size))*.25-shared*.58,anchor:false,shared};
+  }
+  phase(t,f,now){
+   const p=t.model;let phase=f.phase,epoch=t.phaseEpoch||1,reset=false;
+   // An ellipse's major axis is unoriented. If the chosen basis flips 180°,
+   // compensate the prior phase; if the projected normal itself is ambiguous,
+   // use the latest evidence and never infer rotation from a long blind gap.
+   if(p){
+    const basisChange=wrap(f.basis-p.basis);
+    // The phase is defined relative to the fitted major-axis basis.
+    const priorPhase=p.phase-basisChange;
+    const base=f.phase+PERIOD*Math.round((priorPhase-f.phase)/PERIOD);
+    phase=base;
+    const gap=now-p.at;
+    const refs=f.side.filter(q=>t.links.has(q.m.id)&&now-t.links.get(q.m.id).at<1200);
+    // Shared, recent side dot tracks can resolve a branch of the periodic ring.
+    const matches=[];
+    for(let k=-2;k<=2;k++){
+     const cand=base+k*PERIOD;
+     const n=refs.filter(q=>mod(q.slot-Math.round((cand-f.phase)/PERIOD),5)===t.links.get(q.m.id).slot).length;
+     matches.push({cand,n});
+    }
+    matches.sort((a,b)=>b.n-a.n||Math.abs(a.cand-priorPhase)-Math.abs(b.cand-priorPhase));
+    const branchSupported=matches[0].n>=2&&matches[0].n>matches[1].n;
+    const continuous=gap<=560&&Math.abs(phase-priorPhase)<=PERIOD*.44&&Math.abs(basisChange)<.9;
+    if(branchSupported&&!continuous)phase=matches[0].cand;
+    else if(!continuous){epoch++;reset=true;phase=f.phase;t.links.clear();t.slotLast.clear();this.stats.phaseResets++}
+   }
+   const branch=Math.round((phase-f.phase)/PERIOD);
+   const labels=[];
+   for(const q of f.side){
+    const slot=mod(q.slot-branch,5),last=t.slotLast.get(slot);
+    if(last!=null&&now-last>250)this.stats.sideReturns++;
+    t.slotLast.set(slot,now);t.links.set(q.m.id,{slot,at:now});
+    // Bound transient raw-dot identity memory.
+    labels.push({markId:q.m.id,slot:slot+1});
+   }
+   for(const [id,v] of t.links)if(now-v.at>1500)t.links.delete(id);
+   t.phaseEpoch=epoch;t.model={basis:f.basis,phase,at:now,tilt:f.tilt,scale:f.scale,residual:f.residual};
+   return {epoch,phaseDegrees:Math.round(mod(phase,TAU)*DEG),tiltDegrees:Math.round(f.tilt),residual:Math.round(f.residual*100)/100,labels,reset};
+  }
+  update(marks,s,now,demo=false){
+   if(s.mode==='flat'){this.suspend();return {groups:[],labels:new Map(),flatLike:marks.filter(m=>m.outerEdge>=.45).length,unclassified:marks.filter(m=>m.outerEdge<.45).length,stats:{...this.stats},remembered:0}}
+   this.tracks=this.tracks.filter(t=>now-t.lastSeen<8000).sort((a,b)=>b.lastSeen-a.lastSeen).slice(0,96);
+   const result=candidates(marks,s,this.tracks,demo),groups=result.groups,labels=new Map(),pairs=[];
+   for(let i=0;i<groups.length;i++)for(let j=0;j<this.tracks.length;j++){const q=this.match(groups[i],this.tracks[j],now);if(q)pairs.push({...q,i,j})}
+   pairs.sort((a,b)=>a.cost-b.cost);
+   const usedG=new Set(),usedT=new Set(),usedDots=new Set();
+   const output=[];
+   const bind=(g,t,kind='matched')=>{
+    const gap=now-t.lastSeen,dt=clamp(gap,16,200);
+    if(kind!=='new'&&gap>300)this.stats.reacquired++;
+    t.vx=.55*t.vx+.45*(g.x-t.x)/dt;t.vy=.55*t.vy+.45*(g.y-t.y)/dt;t.x=g.x;t.y=g.y;t.r=g.r;t.lastSeen=now;t.ids=new Set(g.dots.map(m=>m.id));
+    if(g.fit){
+     // Avoid attaching a side model to a different top on an established dome.
+     if(t.topId==null||t.topId===g.fit.top.id){t.topId=g.fit.top.id;t.top={x:g.fit.top.x,y:g.fit.top.y};t.modelResult=this.phase(t,g.fit,now)}
+     else {t.modelResult=null;g={...g,fit:null,kind:'candidate'}}
+    }else t.modelResult=null;
+    const top=g.dots.find(m=>m.id===t.topId);
+    if(top){t.top={x:top.x,y:top.y};labels.set(top.id,{text:'D'+t.id+'-T',type:'top'})}
+    if(t.modelResult){for(const q of t.modelResult.labels){const suffix=t.phaseEpoch>1?'E'+t.phaseEpoch+'-':'';labels.set(q.markId,{text:'D'+t.id+'-'+suffix+'S'+q.slot,type:'side'})}}
+    for(const m of g.dots){usedDots.add(m.id);if(!labels.has(m.id))labels.set(m.id,{text:'D'+t.id+'-?',type:'uncertain'})}
+    output.push({...g,domeId:t.id,identity:kind,pose:t.modelResult?{tiltDegrees:t.modelResult.tiltDegrees,phaseDegrees:t.modelResult.phaseDegrees,residual:t.modelResult.residual,epoch:t.modelResult.epoch,reset:t.modelResult.reset}:null});
+   };
+   for(const p of pairs){
+    if(usedG.has(p.i)||usedT.has(p.j))continue;
+    const other=pairs.find(q=>q.i===p.i&&q.j!==p.j&&!usedT.has(q.j)&&Math.abs(q.cost-p.cost)<.22);
+    const rival=pairs.find(q=>q.j===p.j&&q.i!==p.i&&!usedG.has(q.i)&&Math.abs(q.cost-p.cost)<.22);
+    if(!p.anchor&&p.shared<2&&(other||rival)){this.stats.ambiguous++;continue}
+    usedG.add(p.i);usedT.add(p.j);bind(groups[p.i],this.tracks[p.j]);
+   }
+   for(let i=0;i<groups.length;i++){if(usedG.has(i))continue;
+    const g=groups[i],t={id:this.next++,x:g.x,y:g.y,r:g.r,vx:0,vy:0,lastSeen:now,ids:new Set(),topId:null,top:null,model:null,modelResult:null,phaseEpoch:1,links:new Map(),slotLast:new Map()};
+    this.stats.created++;this.tracks.push(t);usedT.add(this.tracks.length-1);bind(g,t,'new');
+   }
+   // If the top dot remains visible but too few side dots form a group, keep
+   // the established dome ID attached to the top, not a fabricated dome outline.
+   for(let j=0;j<this.tracks.length;j++){
+    if(usedT.has(j))continue;const t=this.tracks[j];
+    const top=marks.find(m=>m.id===t.topId&&!usedDots.has(m.id));
+    if(top&&t.top&&dist(top,t.top)<Math.max(t.r*2,16)&&now-t.lastSeen<1200){
+     const dx=top.x-t.top.x,dy=top.y-t.top.y;
+     t.x+=dx;t.y+=dy;t.top={x:top.x,y:top.y};t.lastSeen=now;t.ids=new Set([top.id]);t.modelResult=null;
+     labels.set(top.id,{text:'D'+t.id+'-T',type:'top'});usedDots.add(top.id);usedT.add(j);
+     output.push({dots:[top],x:top.x,y:top.y,r:Math.max(major(top)*2,8),complete:false,fit:null,kind:'anchor',domeId:t.id,identity:'anchor',pose:null});
+    }
+   }
+   const flatLike=marks.filter(m=>!usedDots.has(m.id)&&m.outerEdge>=.45).length,unclassified=marks.length-usedDots.size-flatLike;
+   return {groups:output,labels,flatLike,unclassified,stats:{...this.stats},remembered:this.tracks.length-output.length};
+  }
+ }
+ return {Tracker,fitAnchor,candidates,diversity,project,PERIOD};
+})();
+</script>
+
 <script id="exposure-assist">
 const ExposureAssist=(()=>{
  const clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
@@ -248,13 +466,13 @@ const ExposureAssist=(()=>{
 </script>
 <script id="app">
 'use strict';
-const $=id=>document.getElementById(id), V='0.1.1', traceKey='markerlab.android.trace.'+V,testKey='markerlab.android.test.v011';
+const $=id=>document.getElementById(id), V='0.1.2', traceKey='markerlab.android.trace.'+V,testKey='markerlab.android.test.v012';
 const makeSession=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36);let session=makeSession(),epoch=performance.now();
 let seq=0,events=[],previous=[],testState=null,source='none',sourceOp=null,stream=null,media=null,url=null,raf=0,runToken=0,starting=false,guideVisible=false,frames=0,lastFrame=0,lastSample=0,lastVideoTime=-1,frameTimes=[],latest=null,lastSourceResult=null,lastReportSize=0,watchdogReported=false,analysisDims=null,orientationHintUntil=0,lastRotationAttempt=0,orientationTimer=0,orientationState=null,focus=null,focusDraft=null,focusStart=null,focusSelecting=false;
 let nativeSequence=-1,nativeFetchStart=0,nativeTorch=false,nativeTorchSupported=false,nativeExports=new Map(),nativeTorchChecks=new Set();
 let cameraCaps=null,cameraConfig=null,cameraDesired=null,cameraTelemetry=null,cameraInFlight=null,cameraQueued=null,cameraDebounce=0,requestTimeout=0,exposureMetrics=null,lastExposureMeasure=0,lastAssistRequest=0,assistStatus='',assistPaused=false,testedModes=new Set(),testedEv=false;
-const screen=$('screen'),ctx=screen.getContext('2d'),work=document.createElement('canvas'),wc=work.getContext('2d',{willReadFrequently:true}),tracker=new Engine.Tracker();
-const defaults={mode:'both',resolution:640,bright:150,contrast:45,min:5,max:85,spacing:6,ids:true,trails:true,highlights:true,strictEdge:false};
+const screen=$('screen'),ctx=screen.getContext('2d'),work=document.createElement('canvas'),wc=work.getContext('2d',{willReadFrequently:true}),tracker=new Engine.Tracker(),domeTracker=new DomeEngine.Tracker();let demoKind="legacy",lastDomeSettings=null;
+const defaults={mode:'both',resolution:640,bright:150,contrast:45,min:5,max:85,spacing:6,ids:true,trails:true,highlights:true,strictEdge:false,domeModel:true,sideRadius:13.5,sideDrop:7};
 const settings=()=>Object.fromEntries(Object.keys(defaults).map(k=>[k,typeof defaults[k]==='boolean'?$(k).checked:typeof defaults[k]==='number'?Number($(k).value):$(k).value]));
 function readLocal(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
 function saveLocal(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}}
@@ -278,7 +496,7 @@ window.addEventListener('resize',()=>scheduleOrientation('viewport resize'));
 window.addEventListener('orientationchange',()=>scheduleOrientation('orientationchange'));
 globalThis.screen?.orientation?.addEventListener?.('change',()=>scheduleOrientation('screen orientation'));
 function setStatus(txt,on=false){$('status').textContent=txt;$('lamp').classList.toggle('on',on)}
-function syncSettings(){const s=settings();for(const k of ['bright','contrast','min','max','spacing'])$(k+'Out').textContent=s[k]+(['min','max'].includes(k)?' px':k==='spacing'?'×':'');return s}
+function syncSettings(){const s=settings();for(const k of ['bright','contrast','min','max','spacing','sideRadius','sideDrop'])$(k+'Out').textContent=s[k]+(['min','max'].includes(k)?' px':['sideRadius','sideDrop'].includes(k)?' mm':k==='spacing'?'×':'');return s}
 function setSettings(s=defaults){for(const k of Object.keys(defaults)){if(typeof defaults[k]==='boolean')$(k).checked=s[k];else $(k).value=s[k]}syncSettings()}
 function imageRect(){
  const c=screen.getBoundingClientRect(),v=$('viewer').getBoundingClientRect(),sw=screen.width,sh=screen.height;
@@ -301,7 +519,7 @@ preview.addEventListener('pointerup',e=>{if(!focusSelecting||!focusStart)return;
 });
 preview.addEventListener('pointercancel',()=>{focusStart=null;focusDraft=null;focusSelecting=false;syncFocus();log('STATE','FOCUS_SELECTION_CANCELED',{reason:'pointer cancellation'})});
 window.addEventListener('resize',drawFocusBox);
-function stopInternal(reason='stop'){if(source==='camera')AndroidMarker.stopCamera(runToken);nativeSequence=-1;nativeTorch=false;nativeTorchSupported=false;nativeTorchChecks.clear();resetNativeCamera();runToken++;starting=false;cancelAnimationFrame(raf);raf=0;const prior=source;if(latest)lastSourceResult={...latest};$('torch').disabled=true;$('torch').textContent='Light unavailable';if(media&&media.tagName==='VIDEO'){media.pause();media.srcObject=null;media.removeAttribute('src');media.load()}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}if(url){URL.revokeObjectURL(url);url=null}media=null;source='none';clearFocus('source stopped',false);tracker.reset();frames=0;frameTimes=[];latest=null;lastVideoTime=-1;analysisDims=null;orientationHintUntil=0;lastRotationAttempt=0;setStatus('Ready');$('stop').disabled=true;$('camera').disabled=false;$('sourceLabel').textContent='Live tracking';$('info').textContent='Select a source to begin';showEmpty();updateMetrics(null);if(prior!=='none')log('OPERATION_RESULT','SOURCE_STOPPED',{prior,reason});}
+function stopInternal(reason='stop'){if(source==='camera')AndroidMarker.stopCamera(runToken);nativeSequence=-1;nativeTorch=false;nativeTorchSupported=false;nativeTorchChecks.clear();resetNativeCamera();runToken++;starting=false;cancelAnimationFrame(raf);raf=0;const prior=source;if(latest)lastSourceResult={...latest};$('torch').disabled=true;$('torch').textContent='Light unavailable';if(media&&media.tagName==='VIDEO'){media.pause();media.srcObject=null;media.removeAttribute('src');media.load()}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}if(url){URL.revokeObjectURL(url);url=null}media=null;source='none';clearFocus('source stopped',false);tracker.reset();domeTracker.reset();lastDomeSettings=null;frames=0;frameTimes=[];latest=null;lastVideoTime=-1;analysisDims=null;orientationHintUntil=0;lastRotationAttempt=0;setStatus('Ready');$('stop').disabled=true;$('camera').disabled=false;$('sourceLabel').textContent='Live tracking';$('info').textContent='Select a source to begin';showEmpty();updateMetrics(null);if(prior!=='none')log('OPERATION_RESULT','SOURCE_STOPPED',{prior,reason});}
 function begin(kind,id){stopInternal('switch source');sourceOp=id;source=kind;starting=true;lastFrame=performance.now();lastSample=0;watchdogReported=false;$('error').hidden=true;$('stop').disabled=false;$('camera').disabled=kind==='camera';setStatus('Starting…');log('OPERATION_START','SOURCE_START',{kind},id);return runToken}
 function activate(kind,token,meta){if(token!==runToken)return false;starting=false;source=kind;syncFocus();setStatus(kind==='photo'?'Photo loaded':kind==='demo'?'Demo running':'Tracking',true);$('sourceLabel').textContent=kind==='camera'?'Rear / active camera':kind==='demo'?'Synthetic marker scene':kind==='photo'?'Photo analysis':'Video analysis';$('info').textContent='Live overlay · image coordinates';log('STATE','SOURCE_ACTIVE',{kind,...meta});if(kind==='camera')nativeTick();else tick();return true}
 function startCamera(){const id=action('START_CAMERA'),token=begin('camera',id);nativeSequence=-1;try{AndroidMarker.startCamera(token)}catch(e){error('NATIVE_START_FAILED',e,id);stopInternal('native start failed')}}
@@ -410,40 +628,62 @@ async function nativeTick(){
 }
 function showEmpty(){ctx.fillStyle='#10191f';ctx.fillRect(0,0,screen.width,screen.height);ctx.textAlign='center';ctx.fillStyle='#afc4cf';ctx.font='20px system-ui';ctx.fillText('Camera / demo / local file',screen.width/2,screen.height/2)}
 function demoImage(w,h){const t=(performance.now()-demoImage.start)/1000;wc.fillStyle='#53636c';wc.fillRect(0,0,w,h);const q=w/640;wc.save();wc.scale(q,q);const H=h/q;const offset=Math.sin(t*.75)*23;wc.fillStyle='#78848c';wc.fillRect(30+offset,65,220,Math.max(80,H-130));wc.fillStyle='#283239';wc.beginPath();wc.arc(480-offset,H*.49,55,0,2*Math.PI);wc.fill();const dot=(x,y,r,flat=1)=>{wc.fillStyle='#101318';wc.beginPath();wc.ellipse(x,y,r*1.65,r*1.65*flat,0,0,2*Math.PI);wc.fill();wc.fillStyle='#e6e9eb';wc.beginPath();wc.ellipse(x,y,r,r*flat,0,0,2*Math.PI);wc.fill()};for(const [x,y,r] of [[85,105,8],[195,115,10],[109,200,7],[189,268,9],[70,340,8]])dot(x+offset,y*H/480,r);for(let i=0;i<6;i++){const a=i*Math.PI/3+t*.25;const r=i%2?8:9;dot(480-offset+43*Math.cos(a),H*.49+43*Math.sin(a),r,.82+.12*Math.sin(a))}wc.restore()}
-function startDemo(){const id=action('START_DEMO'),token=begin('demo',id);demoImage.start=performance.now();activate('demo',token,{synthetic:true})}
+function startDemo(kind='legacy'){const id=action(kind==='dome'?'START_DOME_ROTATION_DEMO':'START_DEMO'),token=begin('demo',id);demoKind=kind;demoImage.start=performance.now();activate('demo',token,{synthetic:true,demoKind:kind})}
+function domeDemoImage(w,h){
+ const t=(performance.now()-demoImage.start)/1000,q=w/640;
+ wc.fillStyle='#53636c';wc.fillRect(0,0,w,h);wc.save();wc.scale(q,q);
+ const top={x:320,y:h/(2*q)-30},scale=4.2,c=.74,sin=Math.sqrt(1-c*c),major=3*scale,phi=t*.45;
+ wc.fillStyle='#182027';wc.beginPath();wc.ellipse(top.x,top.y+7*scale*sin,17.5*scale,17.5*scale*c,0,0,Math.PI*2);wc.fill();
+ const paint=(x,y,a,b,angle)=>{wc.fillStyle='#0b0d10';wc.beginPath();wc.ellipse(x,y,a*1.67,b*1.67,angle,0,Math.PI*2);wc.fill();wc.fillStyle='#eff1f2';wc.beginPath();wc.ellipse(x,y,a,b,angle,0,Math.PI*2);wc.fill()};
+ paint(top.x,top.y,major,major*c,0);
+ for(let i=0;i<5;i++){const a=phi+i*DomeEngine.PERIOD;
+  // Illustrative visibility from the facing hemisphere; no hidden dot is drawn.
+  if(Math.sin(a)<-.32)continue;
+  const x=top.x+scale*13.5*Math.cos(a),y=top.y+scale*(13.5*Math.sin(a)*c-7*sin);
+  // Vary apparent side-dot ellipse with orientation; detector still sees only pixels.
+  paint(x,y,major,major*(.44+.34*Math.max(0,Math.sin(a))),a);
+ }
+ wc.restore();
+}
 async function openFile(file){const id=action('OPEN_LOCAL_FILE',{type:file.type,size:file.size}),kind=file.type.startsWith('video/')?'video':file.type.startsWith('image/')?'photo':null;if(!kind){error('UNSUPPORTED_FILE',Error('Choose a supported image or video.'),id);return}const token=begin(kind,id);try{url=URL.createObjectURL(file);if(kind==='photo'){const img=new Image();media=img;img.src=url;await img.decode();if(token===runToken)activate(kind,token,{width:img.naturalWidth,height:img.naturalHeight})}else{const v=document.createElement('video');media=v;v.playsInline=true;v.muted=true;v.loop=true;v.src=url;await v.play();if(token===runToken)activate(kind,token,{width:v.videoWidth,height:v.videoHeight})}}catch(e){if(token===runToken){error('FILE_FAILED',e,id);stopInternal('failed')}}}
-function updateMetrics(m){$('dots').textContent=m?.count??0;$('tracked').textContent=m?.stable??0;$('groups').textContent=m?.groups??0;$('domeCounts').textContent=m?.groupDotCounts?.length?'Dome · '+m.groupDotCounts.join(', ')+' dots':'Dome candidates';$('fps').textContent=m?.fps==null?'—':m.fps.toFixed(1);$('latency').textContent=m?.ms==null?'—':m.ms.toFixed(1);$('retention').textContent=m?.retention==null?'—':m.retention+'%';$('res').textContent=m?Math.max(m.w,m.h):'—';$('quality').textContent=m?.contrast??'—'}
-function overlay(tracks,groups,s,w){const scale=Math.max(.72,w/640);ctx.lineWidth=2*scale;ctx.font=12*scale+'px system-ui';ctx.textAlign='left';
- for(const group of groups){ctx.strokeStyle=group.complete?'#8fc5ff':'#ffcf79';ctx.setLineDash(group.complete?[]:[6*scale,4*scale]);ctx.beginPath();ctx.arc(group.x,group.y,group.r,0,2*Math.PI);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=ctx.strokeStyle;ctx.fillText('Dome candidate · '+group.dots.length+' visible',Math.max(2,group.x-group.r),Math.max(15,group.y-group.r-5*scale))}
- for(const t of tracks){ctx.strokeStyle='#64edbd';ctx.fillStyle='#64edbd';if(s.trails&&t.trail.length>1){ctx.globalAlpha=.65;ctx.beginPath();t.trail.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();ctx.globalAlpha=1}ctx.beginPath();ctx.ellipse(t.x,t.y,t.a*(10/6),t.b*(10/6),t.angle,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(t.x-3*scale,t.y);ctx.lineTo(t.x+3*scale,t.y);ctx.moveTo(t.x,t.y-3*scale);ctx.lineTo(t.x,t.y+3*scale);ctx.stroke();if(s.ids){ctx.fillStyle='#092b24';const label='#'+t.id;ctx.fillRect(t.x+t.a+3*scale,t.y-14*scale,ctx.measureText(label).width+6*scale,16*scale);ctx.fillStyle='#85ffd1';ctx.fillText(label,t.x+t.a+6*scale,t.y-2*scale)}}
+function updateMetrics(m){$('domeStatus').textContent=m?.domeTracking?('Groups '+m.groups+' · model '+m.domeTracking.modelGroups+' · top-only '+m.domeTracking.topOnly+' · flat-like '+m.domeTracking.flatLike+' · unclassified '+m.domeTracking.unclassified+' · side returns '+m.domeTracking.stats.sideReturns+' · phase resets '+m.domeTracking.stats.phaseResets):'Start camera or dome demo.';$('dots').textContent=m?.count??0;$('tracked').textContent=m?.stable??0;$('groups').textContent=m?.groups??0;$('domeCounts').textContent=m?.groupDotCounts?.length?'Dome · '+m.groupDotCounts.join(', ')+' dots':'Dome candidates';$('fps').textContent=m?.fps==null?'—':m.fps.toFixed(1);$('latency').textContent=m?.ms==null?'—':m.ms.toFixed(1);$('retention').textContent=m?.retention==null?'—':m.retention+'%';$('res').textContent=m?Math.max(m.w,m.h):'—';$('quality').textContent=m?.contrast??'—'}
+function overlay(tracks,groups,s,w,labels){const scale=Math.max(.72,w/640);ctx.lineWidth=2*scale;ctx.font=12*scale+'px system-ui';ctx.textAlign='left';
+ for(const group of groups){ctx.strokeStyle=group.kind==='model'?'#8fc5ff':'#ffcf79';ctx.setLineDash(group.kind==='model'?[]:[6*scale,4*scale]);ctx.beginPath();ctx.arc(group.x,group.y,group.r,0,2*Math.PI);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=ctx.strokeStyle;ctx.fillText('D'+group.domeId+' · '+(group.kind==='anchor'?'top only':group.dots.length+' visible')+(group.pose?' · tilt ~'+group.pose.tiltDegrees+'° phase '+group.pose.phaseDegrees+'°':' · tentative'),Math.max(2,Math.min(w-90*scale,group.x-group.r)),Math.max(15,group.y-group.r-5*scale))}
+ for(const t of tracks){ctx.strokeStyle='#64edbd';ctx.fillStyle='#64edbd';if(s.trails&&t.trail.length>1){ctx.globalAlpha=.65;ctx.beginPath();t.trail.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();ctx.globalAlpha=1}ctx.beginPath();ctx.ellipse(t.x,t.y,t.a*(10/6),t.b*(10/6),t.angle,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(t.x-3*scale,t.y);ctx.lineTo(t.x+3*scale,t.y);ctx.moveTo(t.x,t.y-3*scale);ctx.lineTo(t.x,t.y+3*scale);ctx.stroke();if(s.ids){ctx.fillStyle='#092b24';const local=labels?.get(t.id);const label=local?(local.type==='uncertain'?local.text+' #'+t.id:local.text):'#'+t.id;ctx.fillRect(t.x+t.a+3*scale,t.y-14*scale,ctx.measureText(label).width+6*scale,16*scale);ctx.fillStyle='#85ffd1';ctx.fillText(label,t.x+t.a+6*scale,t.y-2*scale)}}
 }
 function tick(){if(source==='none'||starting)return;const s=settings(),now=source==='camera'?nativeFetchStart:performance.now();try{
  if(source==='video'&&media.currentTime===lastVideoTime){raf=requestAnimationFrame(tick);return}
  if(source==='video')lastVideoTime=media.currentTime;
  const iw=source==='demo'?640:(media.videoWidth||media.naturalWidth||media.width),ih=source==='demo'?480:(media.videoHeight||media.naturalHeight||media.height);if(!iw||!ih)throw Error('Source dimensions unavailable');
  const scale=source==='demo'?s.resolution/Math.max(iw,ih):Math.min(1,s.resolution/Math.max(iw,ih)),w=Math.max(1,Math.round(iw*scale)),h=Math.max(1,Math.round(ih*scale));const oldDims=analysisDims,newDims={w,h},dimensionsChanged=!oldDims||oldDims.w!==w||oldDims.h!==h;analysisDims=newDims;if(oldDims&&dimensionsChanged&&Math.abs(oldDims.w/oldDims.h-w/h)>.04&&(focus||focusSelecting))clearFocus('orientation changed',false);if(work.width!==w||work.height!==h){work.width=w;work.height=h;screen.width=w;screen.height=h}if(dimensionsChanged)log('STATE','ANALYSIS_DIMENSIONS',{w,h,previous:oldDims,orientation:orientationSnapshot()});
- if(source==='demo')demoImage(w,h);else wc.drawImage(media,0,0,w,h);
- const started=performance.now(),region=regionFor(w,h),pixels=wc.getImageData(region.x,region.y,region.w,region.h).data,readDone=performance.now(),d=Engine.detect(pixels,region.w,region.h,s);sampleExposure(pixels,region.w,region.h,d.marks,performance.now());for(const m of d.marks){m.x+=region.x;m.y+=region.y}const detectDone=performance.now();let rotation={kind:'none'};if(oldDims&&source!=='photo'&&(dimensionsChanged||source==='camera'&&now-lastRotationAttempt>=120)){lastRotationAttempt=now;rotation=tracker.reorient(d.marks,oldDims,newDims,now<orientationHintUntil);if(rotation.kind==='rotated'||rotation.kind==='scaled'||rotation.kind==='reacquire'){log('STATE','TRACK_ORIENTATION_RECOVERY',rotation);if(rotation.kind==='rotated'||rotation.kind==='reacquire')orientationHintUntil=0;}}const result=source==='photo'?{visible:d.marks.map((m,i)=>({...m,id:i+1,age:1,trail:[]})),retention:null}:tracker.update(d.marks),groups=s.mode==='flat'?[]:Engine.clusters(result.visible,s.spacing);
- ctx.drawImage(work,0,0);overlay(result.visible,groups,s,w);drawFocusBox();
- const done=performance.now();frames++;lastFrame=done;if(watchdogReported){log('STATE','FRAME_FLOW_RESTORED');setStatus(source==='demo'?'Demo running':'Tracking',true)}watchdogReported=false;frameTimes.push(done);while(frameTimes.length>1&&done-frameTimes[0]>2000)frameTimes.shift();latest={kind:source,count:d.marks.length,stable:result.visible.filter(t=>t.age>=4).length,groups:groups.length,fullGroups:groups.filter(g=>g.complete).length,partial:groups.filter(g=>!g.complete).length,groupDotCounts:groups.map(g=>g.dots.length),focusAreaPercent:focusArea(focus),edgeFiltered:d.edgeFiltered,outerEdgeConfirmed:d.marks.filter(m=>m.outerEdge>=.5).length,fps:source==='photo'||frameTimes.length<2?null:(frameTimes.length-1)*1000/(done-frameTimes[0]),ms:done-now,captureMs:started-now,readMs:readDone-started,detectMs:detectDone-readDone,overlayMs:done-detectDone,retention:result.retention,w,h,contrast:d.marks.length?Math.round(d.marks.reduce((a,m)=>a+m.contrast,0)/d.marks.length):null,rejected:d.rej,highlightRecovered:d.highlightRecovered,highlightRejected:d.highlightRejected,frames,appliedSettings:s,nativeCamera:source==='camera'?{backend:'Camera2',frameSequence:nativeSequence,torchRequested:nativeTorch,torchSupported:nativeTorchSupported,requestedControls:cameraConfig,reported:cameraTelemetry,exposureMetrics}:null,orientation:orientationSnapshot(),rotation};
+ if(source==='demo'){if(demoKind==='dome')domeDemoImage(w,h);else demoImage(w,h)}else wc.drawImage(media,0,0,w,h);
+ const started=performance.now(),region=regionFor(w,h),pixels=wc.getImageData(region.x,region.y,region.w,region.h).data,readDone=performance.now(),d=Engine.detect(pixels,region.w,region.h,s);sampleExposure(pixels,region.w,region.h,d.marks,performance.now());for(const m of d.marks){m.x+=region.x;m.y+=region.y}const detectDone=performance.now();let rotation={kind:'none'};if(oldDims&&source!=='photo'&&(dimensionsChanged||source==='camera'&&now-lastRotationAttempt>=120)){lastRotationAttempt=now;rotation=tracker.reorient(d.marks,oldDims,newDims,now<orientationHintUntil);if(rotation.kind==='rotated'||rotation.kind==='scaled'||rotation.kind==='reacquire'){log('STATE','TRACK_ORIENTATION_RECOVERY',rotation);if(rotation.kind==='rotated'||rotation.kind==='reacquire')orientationHintUntil=0;}}const result=source==='photo'?{visible:d.marks.map((m,i)=>({...m,id:i+1,age:1,trail:[]})),retention:null}:tracker.update(d.marks),modelKey=[s.domeModel,s.sideRadius,s.sideDrop].join(':');
+ if(lastDomeSettings!==null&&modelKey!==lastDomeSettings){domeTracker.suspend();log('STATE','DOME_MODEL_CHANGED',{radiusMm:s.sideRadius,dropMm:s.sideDrop,enabled:s.domeModel});}lastDomeSettings=modelKey;
+ if(oldDims&&dimensionsChanged&&source!=='photo'){
+  if(rotation.kind==='scaled'||rotation.kind==='rotated'){const tf=tracker.frameTransform(oldDims,newDims,rotation.kind==='rotated'?rotation.degrees*Math.PI/180:0);domeTracker.transform(tf)}
+  else if(rotation.kind==='reacquire'||Math.abs(oldDims.w/oldDims.h-w/h)>.04){domeTracker.suspend();log('STATE','DOME_IDENTITY_INVALIDATED',{reason:'ambiguous frame orientation'})}
+ }
+ const domeSettings=source==='demo'&&demoKind==='dome'?{...s,mode:'dome'}:s;const domes=domeTracker.update(result.visible,domeSettings,performance.now(),source==='demo'&&demoKind==='legacy'),groups=domes.groups;
+ ctx.drawImage(work,0,0);overlay(result.visible,groups,s,w,domes.labels);drawFocusBox();
+ const done=performance.now();frames++;lastFrame=done;if(watchdogReported){log('STATE','FRAME_FLOW_RESTORED');setStatus(source==='demo'?'Demo running':'Tracking',true)}watchdogReported=false;frameTimes.push(done);while(frameTimes.length>1&&done-frameTimes[0]>2000)frameTimes.shift();latest={kind:source,count:d.marks.length,stable:result.visible.filter(t=>t.age>=4).length,groups:groups.length,fullGroups:groups.filter(g=>g.complete).length,partial:groups.filter(g=>!g.complete).length,groupDotCounts:groups.map(g=>g.dots.length),domeTracking:{modelGroups:groups.filter(g=>g.kind==='model').length,topOnly:groups.filter(g=>g.kind==='anchor').length,flatLike:domes.flatLike,unclassified:domes.unclassified,remembered:domes.remembered,stats:domes.stats,objects:groups.map(g=>({id:g.domeId,kind:g.kind,identity:g.identity,visible:g.dots.length,pose:g.pose,slots:g.dots.map(m=>domes.labels.get(m.id)?.text||null)}))},focusAreaPercent:focusArea(focus),edgeFiltered:d.edgeFiltered,outerEdgeConfirmed:d.marks.filter(m=>m.outerEdge>=.5).length,fps:source==='photo'||frameTimes.length<2?null:(frameTimes.length-1)*1000/(done-frameTimes[0]),ms:done-now,captureMs:started-now,readMs:readDone-started,detectMs:detectDone-readDone,overlayMs:done-detectDone,retention:result.retention,w,h,contrast:d.marks.length?Math.round(d.marks.reduce((a,m)=>a+m.contrast,0)/d.marks.length):null,rejected:d.rej,highlightRecovered:d.highlightRecovered,highlightRejected:d.highlightRejected,frames,appliedSettings:s,nativeCamera:source==='camera'?{backend:'Camera2',frameSequence:nativeSequence,torchRequested:nativeTorch,torchSupported:nativeTorchSupported,requestedControls:cameraConfig,reported:cameraTelemetry,exposureMetrics}:null,orientation:orientationSnapshot(),rotation};
  updateMetrics(latest);if(frames===1)log('OPERATION_RESULT','FIRST_FRAME_PROCESSED',{...latest});if(done-lastSample>2000){lastSample=done;log('PROGRESS','TRACKING_SAMPLE',latest)}refreshGuide();
  if(source!=='photo')raf=requestAnimationFrame(source==='camera'?nativeTick:tick);
  }catch(e){error('ANALYSIS_FAILED',e);stopInternal('analysis failed')}}
 setInterval(()=>{if(source!=='none'&&source!=='photo'&&!document.hidden&&!watchdogReported&&performance.now()-lastFrame>(starting?15000:5000)){watchdogReported=true;log('ERROR','FRAME_STALL',{source,starting,ms:Math.round(performance.now()-lastFrame),last:latest});setStatus('Waiting for frames');}},2000);
 const stepDefs=[
- {title:'Synthetic demo',instruction:'Tap Demo. Watch the five flat rings and six dots on the dome move for at least a few seconds.',expect:'11 detections, stable tracked IDs and a six-dot synthetic candidate.',check:()=>source==='demo'&&latest?.count===11&&latest?.stable===11&&latest?.fullGroups===1&&frames>=12},
+ {title:'Synthetic demo',instruction:'Tap Demo. Watch the five flat rings and six dots on the dome move for at least a few seconds.',expect:'11 detections, stable tracked IDs and a six-dot synthetic candidate.',check:()=>source==='demo'&&demoKind==='legacy'&&latest?.count===11&&latest?.stable===11&&latest?.fullGroups===1&&frames>=12},
  {title:'Rear camera',instruction:'Tap Start camera, grant camera permission and aim at your physical targets.',expect:'Camera frames advance; the preview is visible.',check:()=>source==='camera'&&frames>=10},
  {title:'Native flashlight',instruction:'While the live camera runs, tap Light off/on twice. Confirm that the physical LED switches on and back off while the markers remain visible.',expect:'Camera2 returns flash-mode results for both on and off; visual confirmation is required.',check:()=>source==='camera'&&nativeTorchChecks.has(true)&&nativeTorchChecks.has(false)},
  {title:'Automatic and manual exposure',instruction:'Open Camera & light. In automatic mode, lower EV if supported; select marker assist and watch it adjust around a marker; if ISO/shutter is supported, select manual and shorten shutter. Confirm actual image changes and camera readings. Unsupported controls should be disabled.',expect:'Capture metadata confirms applicable automatic/manual settings; user verifies brightness and tracking.',check:()=>source==='camera'&&(testedModes.has('auto')||testedModes.has('marker'))&&(!cameraCaps?.compensation||testedEv||testedModes.has('marker'))&&(!cameraCaps?.manual||testedModes.has('manual'))},
  {title:'Flat target tracking',instruction:'Select Flat ring markers. Aim at several real ring dots, move the phone slowly, and turn it sideways and back. Confirm IDs follow the dots where their identity is clear and detection resumes if the view changes.',expect:'At least one stable marker and visual confirmation of tracking in portrait and landscape. Ambiguous views may reacquire.',check:()=>source==='camera'&&settings().mode==='flat'&&latest?.stable>=1&&frames>=10},
- {title:'Six-dot dome',instruction:'Select Dome targets (3–6 visible). Aim at one hemisphere, use Select target area to drag a box around it, rotate slowly and adjust Dome span limit if needed. Check that the outline follows the set.',expect:'A plausible dome candidate with three or more visible dots, plus visual confirmation. It is not a calibrated identity match.',check:()=>source==='camera'&&settings().mode==='dome'&&latest?.groups>=1},
+ {title:'Six-dot dome',instruction:'Select Dome targets. Aim at one dome, rotate it slowly through a full turn, and watch the D-number and side labels. Try the Dome rotation demo first. If a model cannot be fitted, D1-? indicates uncertain dots. After a blind gap, an E-number indicates a new side phase reference.',expect:'A persistent dome candidate and visual confirmation that the top and returning side IDs follow the physical markers. Tilt/phase are approximate; ambiguity is reported.',check:()=>source==='camera'&&settings().mode==='dome'&&latest?.groups>=1},
  {title:'Settings and reset',instruction:'Adjust all five sliders, try higher resolution, toggle IDs/trails and optional visible outer ring for the flat sheet, then tap Reset IDs. Check that overlays respond.',expect:'A fresh frame with detections after reset and a logged settings change.',check:()=>!!latest&&latest.count>0&&events.some(e=>e.event==='SETTING_CHANGED'&&e.testStepId===testState?.step)&&events.some(e=>e.event==='IDS_RESET'&&e.testStepId===testState?.step)},
  {title:'Export diagnostics',instruction:'Tap Export diagnostics. Confirm that a JSON file is saved through the Android file picker.',expect:'Nonempty diagnostic report generated; confirm the Android document save.',check:()=>lastReportSize>0}
 ];
 function refreshGuide(){const g=$('guide');if(!testState||!testState.active){g.hidden=!guideVisible;return}g.hidden=!guideVisible;const st=stepDefs[testState.step],ready=!!st.check();$('stepTitle').textContent=(testState.step+1)+' / '+stepDefs.length+' · '+st.title;$('stepText').textContent=st.instruction;$('stepEvidence').textContent=st.expect+' '+(ready?'Automatic evidence present; confirm visually.':'Waiting for automatic evidence.');$('pass').disabled=!ready;$('fail').disabled=false;$('next').hidden=true}
 function startTest(){action('START_GUIDED_TEST');guideVisible=true;if(testState?.active){refreshGuide();return}testState={id:'test-'+Date.now(),version:V,start:new Date().toISOString(),step:0,active:true,results:[],stepStarted:Date.now()};lastReportSize=0;$('notes').value='';saveLocal(testKey,testState);log('TEST','STEP_STARTED',{step:0});refreshGuide()}
 function recordResult(pass){if(!testState?.active)return;const st=stepDefs[testState.step];if(pass&&!st.check())return;const e={step:testState.step,title:st.title,pass,resultSource:pass?'AUTO_EVIDENCE_PLUS_MANUAL_PASS':'MANUAL_FAIL',durationMs:Date.now()-testState.stepStarted,evidence:latest,notes:sanitize($('notes').value),expected:st.expect};testState.results.push(e);log('TEST_RESULT',pass?'STEP_PASSED':'STEP_FAILED',e);$('notes').value='';if(!pass||testState.step===stepDefs.length-1){testState.active=false;testState.end=new Date().toISOString();testState.overall=pass?'PASS':'FAIL';log('TEST','GUIDED_TEST_FINISHED',{overall:testState.overall});$('stepTitle').textContent='Test '+testState.overall;$('stepText').textContent='Export diagnostics to share the results.';$('stepEvidence').textContent='';$('pass').disabled=true;$('fail').disabled=true}else{testState.step++;if(testState.step===stepDefs.length-1)lastReportSize=0;testState.stepStarted=Date.now();log('TEST','STEP_STARTED',{step:testState.step})}saveLocal(testKey,testState);refreshGuide()}
-function report(){return {app:'Marker Tracking Lab',platform:'android',cameraBackend:'Camera2',version:V,session,generatedUtc:new Date().toISOString(),summary:{source,settings:settings(),cameraCapabilities:cameraCaps,cameraConfig,cameraTelemetry,exposureMetrics,metrics:latest,lastSourceResult,markerGeometry:{centerMm:6,outerMm:10,domeDiameterMm:35.05,domeHeightMm:14.99},testResult:testState?.overall||'UNTESTED',firstFailedStep:testState?.results?.find(r=>!r.pass)?.title||null,errors:events.filter(e=>e.category==='ERROR').length,storageAvailable:saveLocal(traceKey,[...previous,...events].slice(-700))},guidedTest:testState,events:events.filter(e=>e.version===V&&e.session===session),previousSessions:previous.filter(e=>e.version===V&&e.session!==session),eventScope:'Current app version; previous sessions separated'}}
+function report(){return {app:'Marker Tracking Lab',platform:'android',cameraBackend:'Camera2',version:V,session,generatedUtc:new Date().toISOString(),summary:{source,settings:settings(),cameraCapabilities:cameraCaps,cameraConfig,cameraTelemetry,exposureMetrics,metrics:latest,lastSourceResult,markerGeometry:{centerMm:6,outerMm:10,domeDiameterMm:35.05,domeHeightMm:14.99,assumedSideRing:{count:5,radiusMm:settings().sideRadius,dropMm:settings().sideDrop,calibrated:false}},testResult:testState?.overall||'UNTESTED',firstFailedStep:testState?.results?.find(r=>!r.pass)?.title||null,errors:events.filter(e=>e.category==='ERROR').length,storageAvailable:saveLocal(traceKey,[...previous,...events].slice(-700))},guidedTest:testState,events:events.filter(e=>e.version===V&&e.session===session),previousSessions:previous.filter(e=>e.version===V&&e.session!==session),eventScope:'Current app version; previous sessions separated'}}
 function freshDiagnostics(){
  if(!window.confirm('Start a fresh diagnostic session? Existing retained event history for this version will be cleared. Export first if you want to keep it. Camera and settings stay unchanged.'))return;
  session=makeSession();epoch=performance.now();seq=0;previous=[];events=[];lastReportSize=0;lastSourceResult=null;saveLocal(traceKey,[]);
@@ -451,7 +691,7 @@ function freshDiagnostics(){
 }
 window.nativeExportResult=(id,ok,code)=>{const item=nativeExports.get(id);nativeExports.delete(id);if(ok){if(code==='SAVED')lastReportSize=item?.bytes||0;log('OPERATION_RESULT',code==='SAVED'?'DOCUMENT_SAVED':'COPY_COMPLETED',{bytes:item?.bytes||0},id);setStatus(code==='SAVED'?'Diagnostics saved':'Diagnostics copied',source!=='none')}else if(code==='SAVE_CANCELED'){log('STATE','EXPORT_CANCELED',{},id);setStatus('Save canceled',source!=='none')}else error('NATIVE_EXPORT_FAILED',Error(code),id);refreshGuide()};
 function exportDiag(copy){const id=action(copy?'COPY_DIAGNOSTICS':'EXPORT_DIAGNOSTICS');log('OPERATION_START','DIAGNOSTIC_EXPORT',{copy},id);try{let content=JSON.stringify(report(),null,2),bytes=new Blob([content]).size;log('OPERATION_RESULT','REPORT_GENERATED',{bytes,copy},id);content=JSON.stringify(report(),null,2);nativeExports.set(id,{bytes:new Blob([content]).size});if(copy)AndroidMarker.copyReport(id,content);else AndroidMarker.exportReport(id,content);refreshGuide()}catch(e){nativeExports.delete(id);error('EXPORT_FAILED',e,id)}}
-$('camera').onclick=startCamera;$('torch').onclick=toggleTorch;$('demo').onclick=startDemo;$('open').onclick=()=>{action('OPEN_PICKER');$('file').click()};$('file').onchange=()=>{const f=$('file').files[0];$('file').value='';if(f)openFile(f)};$('file').addEventListener('cancel',()=>log('STATE','FILE_PICKER_CANCELED'));$('stop').onclick=()=>{action('STOP_SOURCE');stopInternal()};$('reset').onclick=()=>{const id=action('RESET_IDS');tracker.reset();frameTimes=[];log('OPERATION_RESULT','IDS_RESET',{},id);if(source==='photo')tick()};$('full').onclick=async()=>{const id=action('FULLSCREEN');try{if(document.fullscreenElement)await document.exitFullscreen();else if($('monitor').requestFullscreen)await $('monitor').requestFullscreen();else throw Error('Fullscreen is not supported by this browser.');log('OPERATION_RESULT','FULLSCREEN_CHANGED',{active:!!document.fullscreenElement},id)}catch(e){error('FULLSCREEN_FAILED',e,id)}};document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'Exit fullscreen':'Fullscreen'});$('selectFocus').onclick=startFocus;$('clearFocus').onclick=()=>{action('CLEAR_FOCUS');clearFocus('user')};$('fresh').onclick=freshDiagnostics;$('export').onclick=()=>exportDiag(false);$('copy').onclick=()=>exportDiag(true);$('test').onclick=startTest;$('pass').onclick=()=>recordResult(true);$('fail').onclick=()=>recordResult(false);$('cancelTest').onclick=()=>{action('END_TEST');if(testState?.active){testState.active=false;testState.overall='PARTIAL';testState.end=new Date().toISOString();log('TEST_RESULT','TEST_INTERRUPTED');saveLocal(testKey,testState)}guideVisible=false;$('guide').hidden=true};
+$('camera').onclick=startCamera;$('torch').onclick=toggleTorch;$('demo').onclick=()=>startDemo('legacy');$('domeDemo').onclick=()=>startDemo('dome');$('open').onclick=()=>{action('OPEN_PICKER');$('file').click()};$('file').onchange=()=>{const f=$('file').files[0];$('file').value='';if(f)openFile(f)};$('file').addEventListener('cancel',()=>log('STATE','FILE_PICKER_CANCELED'));$('stop').onclick=()=>{action('STOP_SOURCE');stopInternal()};$('reset').onclick=()=>{const id=action('RESET_IDS');tracker.reset();domeTracker.reset();lastDomeSettings=null;frameTimes=[];log('OPERATION_RESULT','IDS_RESET',{},id);if(source==='photo')tick()};$('full').onclick=async()=>{const id=action('FULLSCREEN');try{if(document.fullscreenElement)await document.exitFullscreen();else if($('monitor').requestFullscreen)await $('monitor').requestFullscreen();else throw Error('Fullscreen is not supported by this browser.');log('OPERATION_RESULT','FULLSCREEN_CHANGED',{active:!!document.fullscreenElement},id)}catch(e){error('FULLSCREEN_FAILED',e,id)}};document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'Exit fullscreen':'Fullscreen'});$('selectFocus').onclick=startFocus;$('clearFocus').onclick=()=>{action('CLEAR_FOCUS');clearFocus('user')};$('fresh').onclick=freshDiagnostics;$('export').onclick=()=>exportDiag(false);$('copy').onclick=()=>exportDiag(true);$('test').onclick=startTest;$('pass').onclick=()=>recordResult(true);$('fail').onclick=()=>recordResult(false);$('cancelTest').onclick=()=>{action('END_TEST');if(testState?.active){testState.active=false;testState.overall='PARTIAL';testState.end=new Date().toISOString();log('TEST_RESULT','TEST_INTERRUPTED');saveLocal(testKey,testState)}guideVisible=false;$('guide').hidden=true};
 $('trackingTab').onclick=()=>cameraTab(false);$('cameraTab').onclick=()=>cameraTab(true);$('camTorch').onclick=toggleTorch;
 $('exposureMode').onchange=()=>changeExposureMode($('exposureMode').value);
 $('aeLock').onchange=()=>{if(!cameraControlsActive())return;cameraDesired.locked=$('aeLock').checked;enqueueCamera('exposure lock',true)};
@@ -461,7 +701,7 @@ $('shutter').oninput=()=>{if(!cameraControlsActive())return;cameraDesired.shutte
 $('torchLevel').oninput=()=>{if(!cameraControlsActive())return;cameraDesired.torchLevel=Number($('torchLevel').value);$('torchLevelOut').textContent=cameraDesired.torchLevel+'/'+cameraCaps.torchMax;enqueueCamera('torch strength')};
 $('resetCamera').onclick=()=>{if(!cameraControlsActive())return;const c=cameraCaps;assistPaused=false;cameraDesired={mode:'auto',evSteps:0,locked:false,iso:Math.max(c.isoMin,Math.min(c.isoMax,100)),shutterMs:Math.max(c.shutterMinMs,Math.min(c.shutterMaxMs,5)),torchLevel:c.torchDefault,torch:false};syncCameraUI();enqueueCamera('reset camera',true)};
 let prior=settings();for(const k of Object.keys(defaults)){const el=$(k);el.addEventListener('input',()=>syncSettings());el.addEventListener('change',()=>{const s=syncSettings(),id=action('CHANGE_SETTING',{key:k,before:prior[k],after:s[k]});log('OPERATION_RESULT','SETTING_CHANGED',{key:k,before:prior[k],after:s[k]},id);prior=s;if(source==='photo')tick();refreshGuide()})}
-$('defaults').onclick=()=>{const id=action('RESET_SETTINGS',{before:settings()});setSettings();prior=settings();tracker.reset();log('OPERATION_RESULT','SETTINGS_RESET',{after:prior},id);if(source==='photo')tick();refreshGuide()};
+$('defaults').onclick=()=>{const id=action('RESET_SETTINGS',{before:settings()});setSettings();prior=settings();tracker.reset();domeTracker.reset();lastDomeSettings=null;log('OPERATION_RESULT','SETTINGS_RESET',{after:prior},id);if(source==='photo')tick();refreshGuide()};
 setSettings();syncCameraUI();showEmpty();orientationState=orientationSnapshot();log('STATE','APP_STARTED',{secure:window.isSecureContext,cameraSupported:typeof AndroidMarker!=='undefined',platform:'android',cameraBackend:'Camera2',orientation:orientationState,diagnosticsScope:'version-specific current session'});if(testState?.active){guideVisible=true;refreshGuide()};
 </script>
 </body></html>

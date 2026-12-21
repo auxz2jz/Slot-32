@@ -10,7 +10,7 @@ const env={console,Date,JSON,Math,Blob,Uint8Array,Uint8ClampedArray,Int32Array,D
  addEventListener(){},setInterval(){},setTimeout(fn){let id=nextTimer++;timers.set(id,fn);return id},clearTimeout(id){timers.delete(id)},requestAnimationFrame(){return 1},cancelAnimationFrame(){},fetch:()=>new Promise(()=>{}),
  AndroidMarker:{startCamera(){},stopCamera(){},configureCamera(...args){requests.push(args)}}};
 env.window=env;const c=vm.createContext(env);
-vm.runInContext(script('engine')+'\n'+script('exposure-assist')+'\n'+script('app'),c);
+vm.runInContext(script('engine')+'\n'+script('dome-engine')+'\n'+script('exposure-assist')+'\n'+script('app'),c);
 const run=code=>vm.runInContext(code,c);
 const caps={manual:true,compensation:true,evMin:-6,evMax:6,evStep:1/3,lock:true,isoMin:50,isoMax:1600,shutterMinMs:.05,shutterMaxMs:100,torch:true,torchMax:5,torchDefault:2};
 const config={mode:'auto',evSteps:0,locked:false,iso:100,shutterMs:5,torchLevel:2,torch:false};
