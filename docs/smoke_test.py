@@ -41,9 +41,18 @@ with tempfile.TemporaryDirectory() as td, sync_playwright() as p:
     with page.expect_download() as download:
         page.get_by_role("button",name="Export diagnostics").click()
     report=json.loads(Path(download.value.path()).read_text())
-    assert report["version"]=="0.1.2" and report["summary"]["metrics"]["count"]==3
+    assert report["version"]=="0.1.3" and report["summary"]["metrics"]["count"]==3
     assert report["guidedTest"]["overall"]=="PARTIAL"
     assert any(e["event"]=="REPORT_GENERATED" for e in report["events"])
+    assert all(e["version"]=="0.1.3" and e["session"]==report["session"] for e in report["events"])
+    assert all(e["version"]=="0.1.3" for e in report["previousSessions"])
+    page.on("dialog", lambda dialog: dialog.accept())
+    page.get_by_role("button",name="New diagnostic session").click()
+    with page.expect_download() as fresh_download:
+        page.get_by_role("button",name="Export diagnostics").click()
+    fresh=json.loads(Path(fresh_download.value.path()).read_text())
+    assert fresh["session"]!=report["session"] and not fresh["previousSessions"]
+    assert fresh["events"][0]["event"]=="DIAGNOSTIC_SESSION_RESET"
     print("photo, settings, reset, guided test and local diagnostic export passed")
     page.get_by_role("button",name="Start camera").click()
     page.wait_for_function("document.querySelector('#status').textContent==='Tracking' && document.querySelector('#res').textContent!=='—'",timeout=15000)

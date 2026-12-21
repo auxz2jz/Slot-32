@@ -54,3 +54,34 @@ assert.equal(rescue.marks.filter(m=>Math.hypot(m.x-320,m.y-240)<5&&m.r<15).lengt
 assert.equal(rescue.highlightRecovered,1);
 assert.equal(E.detect(sample(),w,h,{...s,highlights:true}).marks.length,11);
 console.log('PASS: high-threshold recovery of gray-collar white center; no duplicate normal dots');
+
+// Rotation/remap tests: a real quarter-turn swaps analysis dimensions. IDs are
+// preserved only when the resulting marker geometry distinguishes direction.
+const mk=(x,y,r=8)=>({x,y,r,a:r,b:r,angle:0,contrast:90});
+const portrait={w:360,h:640},landscape={w:640,h:360};
+const distinct=[mk(70,155,7),mk(150,180,9),mk(265,245,8),mk(97,455,11)];
+const rotated=distinct.map(m=>({...m,x:portrait.h-1-m.y,y:m.x,angle:Math.PI/2}));
+const rt=new E.Tracker();rt.update(distinct);rt.update(distinct);
+const orig=rt.tracks.map(t=>t.id);
+let remap=rt.reorient(rotated,portrait,landscape);
+assert.equal(remap.kind,'rotated');assert.equal(remap.degrees,90);
+let oriented=rt.update(rotated);
+assert.equal(oriented.retention,100);
+for(let i=0;i<rotated.length;i++)assert.equal(oriented.visible.find(t=>Math.hypot(t.x-rotated[i].x,t.y-rotated[i].y)<.01).id,orig[i]);
+remap=rt.reorient(distinct,landscape,portrait);assert.equal(remap.kind,'rotated');assert.equal(remap.degrees,-90);
+assert.equal(rt.update(distinct).retention,100);
+const larger={w:540,h:960},tf=rt.frameTransform(portrait,larger,0);
+const scaled=distinct.map(m=>({...m,...tf.point(m),r:m.r*tf.fit,a:m.a*tf.fit,b:m.b*tf.fit}));
+assert.equal(rt.reorient(scaled,portrait,larger).kind,'scaled');assert.equal(rt.update(scaled).retention,100);
+const locked=new E.Tracker(),near=[mk(123,260,7),mk(191,270,9),mk(237,329,8),mk(156,397,10)];
+locked.update(near);locked.update(near);
+const tf2=locked.frameTransform(portrait,portrait,Math.PI/2);
+const turned=near.map(m=>({...m,...tf2.point(m),angle:Math.PI/2}));
+const lockedResult=locked.reorient(turned,portrait,portrait,true);
+assert.equal(lockedResult.kind,'rotated');assert.equal(locked.update(turned).retention,100);
+const symmetric=new E.Tracker(),sym=[mk(100,200),mk(259,439),mk(259,200),mk(100,439)];
+symmetric.update(sym);symmetric.update(sym);
+const symNew=sym.map(m=>({...m,x:639-m.y,y:m.x}));
+assert.equal(symmetric.reorient(symNew,portrait,landscape).kind,'reacquire');
+assert(symmetric.update(symNew).visible.every(t=>t.id>4));
+console.log('PASS: portrait→landscape→portrait IDs, scaled analysis dimensions, locked-orientation rotation, ambiguous geometry safely reacquires');

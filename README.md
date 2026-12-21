@@ -1,6 +1,6 @@
 # Marker Tracking Lab — Slot-32
 
-**Web candidate v0.1.2.** A local-first, mobile-friendly experiment for bright-center, black-ring 3D-scanning reference markers and six-dot hemisphere clusters. No proprietary Creality software or scanner connection is needed.
+**Web candidate v0.1.3.** A local-first, mobile-friendly experiment for bright-center, black-ring 3D-scanning reference markers and six-dot hemisphere clusters. No proprietary Creality software or scanner connection is needed.
 
 ## Launch
 - Use GitHub Pages: Settings → Pages → Deploy from a branch → main, /(root). On successful deployment open https://auxz2jz.github.io/Slot-32/.
@@ -20,4 +20,9 @@ Image-space dot centers (bright connected components with ellipticity and sample
 
 Camera frames and media are processed on-device; diagnostic exports exclude pixels, source file names and marker coordinates. The public repository must not receive personal footage or raw diagnostic exports.
 
-Developer checks: `node docs/engine_test.js`; optional full browser smoke: `python docs/smoke_test.py` (Playwright, Pillow and Chromium required). The v0.1.0 field report proved camera access and diagnostic export on a phone (4.27 analysis FPS); hardware performance of v0.1.2 is pending. The 640 setting now means a 640 pixel LONG edge; use 960 or 1280 for small dots. A Light toggle is enabled only if the browser exposes torch capability. v0.1.1 field report negotiation was 30 FPS but delivered mean analysis 4.57 FPS; exact draw/capture timing now logged. v0.1.2 screenshot regression recovered the missed top marker; new physical-camera test pending. See PROJECT_MEMORY.md and docs/TESTING.md.
+Developer checks: `node docs/engine_test.js`; optional full browser smoke: `python docs/smoke_test.py` (Playwright, Pillow and Chromium required). The v0.1.0 field report proved camera access and diagnostic export on a phone (4.27 analysis FPS); hardware performance of v0.1.3 is pending. The 640 setting now means a 640 pixel LONG edge; use 960 or 1280 for small dots. A Light toggle is enabled only if the browser exposes torch capability. v0.1.1 field report negotiation was 30 FPS but delivered mean analysis 4.57 FPS; exact draw/capture timing now logged. v0.1.3 screenshot regression recovered the missed top marker; new physical-camera test pending. See PROJECT_MEMORY.md and docs/TESTING.md.
+
+## Rotation and fresh diagnostics
+The landscape layout puts live tuning alongside the preview on short screens. Rotate the phone slowly while tracking a stationary asymmetric group. If the camera frame changes from portrait to landscape, the tracker compares both 90° remaps against actual detected geometry; a supported unambiguous match retains IDs. Ambiguous/insufficient evidence triggers reacquisition with new IDs rather than falsely claiming continuity. In-frame rotations may be recovered even if display orientation is locked. This is still image-space tracking.
+
+Exports now contain current-session events in `events`, with any preceding sessions of the same app version in `previousSessions`; old-version logs are excluded. Tap **New diagnostic session** to clear retained logs for this version before a new controlled test. This does not stop the camera, change settings or reset marker IDs.
