@@ -85,3 +85,26 @@ const symNew=sym.map(m=>({...m,x:639-m.y,y:m.x}));
 assert.equal(symmetric.reorient(symNew,portrait,landscape).kind,'reacquire');
 assert(symmetric.update(symNew).visible.every(t=>t.id>4));
 console.log('PASS: portrait→landscape→portrait IDs, scaled analysis dimensions, locked-orientation rotation, ambiguous geometry safely reacquires');
+
+// Known 5 x 10 sticker sheet with unrelated bright circles on dark clutter.
+// Strict visible outer edge should retain the 50 stickers and reject the extras.
+const sheet=new Uint8ClampedArray(w*h*4);
+for(let i=0;i<sheet.length;i+=4){sheet[i]=sheet[i+1]=sheet[i+2]=125;sheet[i+3]=255}
+function fillDisk(a,x,y,r,col){for(let py=Math.max(0,y-r);py<=Math.min(h-1,y+r);py++)for(let px=Math.max(0,x-r);px<=Math.min(w-1,x+r);px++)if((px-x)**2+(py-y)**2<=r*r){const i=4*(py*w+px);a[i]=a[i+1]=a[i+2]=col}}
+for(let row=0;row<5;row++)for(let col=0;col<10;col++){const x=35+col*47,y=40+row*49;fillDisk(sheet,x,y,13,16);fillDisk(sheet,x,y,8,230)}
+for(let y=305;y<h;y++)for(let x=0;x<w;x++){const i=4*(y*w+x);sheet[i]=sheet[i+1]=sheet[i+2]=18}
+for(const [x,y] of [[85,365],[205,395],[420,382]])fillDisk(sheet,x,y,9,230);
+const looseSheet=E.detect(sheet,w,h,{...s,highlights:true,strictEdge:false});
+const strictSheet=E.detect(sheet,w,h,{...s,highlights:true,strictEdge:true});
+assert.equal(looseSheet.marks.length,53);
+assert.equal(strictSheet.marks.length,50);
+assert.equal(strictSheet.edgeFiltered,3);
+// Four dome dots: top is large/circular and the side centers are severely foreshortened.
+const side=(x,y,a,b)=>({x,y,a,b,r:Math.sqrt(a*b),angle:0});
+const four=[side(165,140,9,9),side(110,175,8,2),side(210,174,9,2.8),side(168,221,8,2.5)];
+const fourGroups=E.clusters(four,6);assert.equal(fourGroups.length,1);assert.equal(fourGroups[0].dots.length,4);
+console.log('PASS: strict ring retains 50 sheet stickers and rejects three white-circle distractors; 4-dot foreshortened dome candidate');
+
+// Restricting analysis to the selected sheet region excludes unrelated lower-scene clutter.
+const cropH=280,cropped=sheet.slice(0,w*cropH*4);assert.equal(E.detect(cropped,w,cropH,{...s,strictEdge:false}).marks.length,50);
+console.log('PASS: cropped target area excludes the three background dots without strict edge');

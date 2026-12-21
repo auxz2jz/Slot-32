@@ -17,6 +17,18 @@ with tempfile.TemporaryDirectory() as td, sync_playwright() as p:
     page.wait_for_timeout(1000)
     print("demo:", {i:page.locator("#"+i).inner_text() for i in ("dots","tracked","groups","fps","latency","retention")})
     assert page.locator("#groups").inner_text()=="1"
+    # Focus-area gesture in live demo: select left half, then clear to restore all 11.
+    page.get_by_role("button",name="Select target area").click()
+    fit=page.locator("#screen").evaluate("""c=>{const r=c.getBoundingClientRect(),s=Math.min(r.width/c.width,r.height/c.height),w=c.width*s,h=c.height*s;return {x:r.left+(r.width-w)/2,y:r.top+(r.height-h)/2,w,h}}""")
+    page.mouse.move(fit["x"]+fit["w"]*.02,fit["y"]+fit["h"]*.02)
+    page.mouse.down()
+    page.mouse.move(fit["x"]+fit["w"]*.48,fit["y"]+fit["h"]*.98,steps=8)
+    page.mouse.up()
+    page.wait_for_function("document.querySelector('#dots').textContent==='5'")
+    page.get_by_role("button",name="Full frame",exact=True).click()
+    page.wait_for_function("document.querySelector('#dots').textContent==='11'")
+    for selector in ("#bright","#contrast","#min","#max","#spacing"):
+        assert page.locator(selector).is_visible()
     page.locator('#advanced summary').click()
     page.get_by_label("Target mode").select_option("flat")
     page.wait_for_function("document.querySelector('#groups').textContent==='0'")
@@ -41,11 +53,11 @@ with tempfile.TemporaryDirectory() as td, sync_playwright() as p:
     with page.expect_download() as download:
         page.get_by_role("button",name="Export diagnostics").click()
     report=json.loads(Path(download.value.path()).read_text())
-    assert report["version"]=="0.1.3" and report["summary"]["metrics"]["count"]==3
+    assert report["version"]=="0.1.4" and report["summary"]["metrics"]["count"]==3
     assert report["guidedTest"]["overall"]=="PARTIAL"
     assert any(e["event"]=="REPORT_GENERATED" for e in report["events"])
-    assert all(e["version"]=="0.1.3" and e["session"]==report["session"] for e in report["events"])
-    assert all(e["version"]=="0.1.3" for e in report["previousSessions"])
+    assert all(e["version"]=="0.1.4" and e["session"]==report["session"] for e in report["events"])
+    assert all(e["version"]=="0.1.4" for e in report["previousSessions"])
     page.on("dialog", lambda dialog: dialog.accept())
     page.get_by_role("button",name="New diagnostic session").click()
     with page.expect_download() as fresh_download:
