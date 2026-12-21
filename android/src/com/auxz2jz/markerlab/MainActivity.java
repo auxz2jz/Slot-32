@@ -31,7 +31,7 @@ public final class MainActivity extends Activity {
   int pendingPermission=-1; boolean flashAvailable, torchRequested; final AtomicInteger sequence=new AtomicInteger();
   CameraControls caps; CameraControls.Config current; int configSerial; String configId="initial";
   long lastTelemetryAt; int lastIso=100; long lastExposureNs=5000000L;
-  boolean ready;
+  boolean ready; StereoProbe probe;
   ValueCallback<Uri[]> picker; String pendingReport,pendingReportId;
   boolean foreground; String lastNativeFailure="";
   @Override public void onCreate(Bundle state){super.onCreate(state);
@@ -81,21 +81,21 @@ public final class MainActivity extends Activity {
   void updateRotation(){int r=getWindowManager().getDefaultDisplay().getRotation();displayDegrees=r==Surface.ROTATION_90?90:r==Surface.ROTATION_180?180:r==Surface.ROTATION_270?270:0;}
   @Override public void onConfigurationChanged(Configuration c){super.onConfigurationChanged(c);updateRotation();js("window.nativeOrientation&&window.nativeOrientation("+displayDegrees+")");}
   @Override public void onResume(){super.onResume();foreground=true;updateRotation();}
-  @Override public void onPause(){foreground=false;if(pendingPermission<0){js("window.nativePaused&&window.nativePaused()");worker.post(this::closeCamera);}super.onPause();}
-  @Override public void onDestroy(){worker.post(()->{closeCamera();thread.quitSafely();});if(web!=null){web.removeJavascriptInterface("AndroidMarker");web.destroy();web=null;}super.onDestroy();}
+  @Override public void onPause(){foreground=false;if(pendingPermission<0){js("window.nativePaused&&window.nativePaused()");worker.post(()->{if(probe!=null)probe.cancel();closeCamera();});}super.onPause();}
+  @Override public void onDestroy(){worker.post(()->{if(probe!=null)probe.cancel();closeCamera();thread.quitSafely();});if(web!=null){web.removeJavascriptInterface("AndroidMarker");web.destroy();web=null;}super.onDestroy();}
   void hideFullscreen(){if(fullscreen!=null){root.removeView(fullscreen);fullscreen=null;web.setVisibility(View.VISIBLE);getWindow().getDecorView().setSystemUiVisibility(0);if(fullCallback!=null)fullCallback.onCustomViewHidden();fullCallback=null;}}
   @Override public void onBackPressed(){if(fullscreen!=null)hideFullscreen();else super.onBackPressed();}
   void start(int token){if(!foreground){event("error",token,obj("code","ACTIVITY_NOT_FOREGROUND"));return;}if(checkSelfPermission(Manifest.permission.CAMERA)!=PackageManager.PERMISSION_GRANTED){pendingPermission=token;requestPermissions(new String[]{Manifest.permission.CAMERA},CAMERA_PERMISSION);}else worker.post(()->openCamera(token));}
   @Override public void onRequestPermissionsResult(int r,String[] p,int[] g){super.onRequestPermissionsResult(r,p,g);if(r==CAMERA_PERMISSION){int token=pendingPermission;pendingPermission=-1;if(token<0)return;if(g.length>0&&g[0]==PackageManager.PERMISSION_GRANTED)worker.post(()->openCamera(token));else event("error",token,obj("code","CAMERA_PERMISSION_DENIED"));}}
   void closeCamera(){activeToken=-1;frame=null;torchRequested=false;ready=false;configSerial++;caps=null;current=null;try{if(capture!=null)capture.close();}catch(Exception ignored){}capture=null;try{if(device!=null)device.close();}catch(Exception ignored){}device=null;try{if(reader!=null)reader.close();}catch(Exception ignored){}reader=null;request=null;}
-  @SuppressWarnings("MissingPermission") void openCamera(int token){closeCamera();activeToken=token;try{
+  @SuppressWarnings("MissingPermission") void openCamera(int token){if(probe!=null)probe.cancel();closeCamera();activeToken=token;try{
     CameraManager mgr=(CameraManager)getSystemService(CAMERA_SERVICE);String chosen=null;CameraCharacteristics ch=null;
     for(String id:mgr.getCameraIdList()){CameraCharacteristics cc=mgr.getCameraCharacteristics(id);if(!Objects.equals(cc.get(CameraCharacteristics.LENS_FACING),CameraCharacteristics.LENS_FACING_BACK))continue;if(chosen==null||Boolean.TRUE.equals(cc.get(CameraCharacteristics.FLASH_INFO_AVAILABLE))){chosen=id;ch=cc;if(Boolean.TRUE.equals(cc.get(CameraCharacteristics.FLASH_INFO_AVAILABLE)))break;}}
     if(chosen==null||ch==null)throw new IllegalStateException("No rear camera");
     flashAvailable=Boolean.TRUE.equals(ch.get(CameraCharacteristics.FLASH_INFO_AVAILABLE));caps=new CameraControls(ch,flashAvailable);current=caps.defaults();configId="initial";lastTelemetryAt=0;Integer orient=ch.get(CameraCharacteristics.SENSOR_ORIENTATION);sensorOrientation=orient==null?90:orient;
     StreamConfigurationMap map=ch.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP);Size[] sizes=map==null?null:map.getOutputSizes(ImageFormat.YUV_420_888);if(sizes==null||sizes.length==0)throw new IllegalStateException("No YUV stream");
     Size size=Collections.min(Arrays.asList(sizes),Comparator.comparingDouble(z->Math.abs(Math.log((double)z.getWidth()*z.getHeight()/(1280*720)))+Math.abs((double)z.getWidth()/z.getHeight()-16.0/9)*.5));
-    final int w=size.getWidth(),h=size.getHeight();
+    final int w=size.getWidth(),h=size.getHeight(); final String cameraId=chosen;
     reader=ImageReader.newInstance(w,h,ImageFormat.YUV_420_888,3);
     reader.setOnImageAvailableListener(ir->{try(Image image=ir.acquireLatestImage()){if(image==null||activeToken!=token)return; Image.Plane[] pp=image.getPlanes();byte[][] data=new byte[3][];int[] row=new int[3],pixel=new int[3];for(int i=0;i<3;i++){ByteBuffer b=pp[i].getBuffer();data[i]=new byte[b.remaining()];b.get(data[i]);row[i]=pp[i].getRowStride();pixel[i]=pp[i].getPixelStride();}frame=new FramePacket(image.getWidth(),image.getHeight(),sequence.incrementAndGet(),data,row,pixel);}catch(Exception e){if(activeToken==token)fail(token,"IMAGE_READER_FAILED",e);}},worker);
     mgr.openCamera(chosen,new CameraDevice.StateCallback(){
@@ -103,7 +103,7 @@ public final class MainActivity extends Activity {
         request=c.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW);request.addTarget(reader.getSurface());request.set(CaptureRequest.CONTROL_MODE,CaptureRequest.CONTROL_MODE_AUTO);request.set(CaptureRequest.CONTROL_AE_MODE,CaptureRequest.CONTROL_AE_MODE_ON);request.set(CaptureRequest.FLASH_MODE,CaptureRequest.FLASH_MODE_OFF);
         request.set(CaptureRequest.CONTROL_AF_MODE,CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_PICTURE);
         c.createCaptureSession(Collections.singletonList(reader.getSurface()),new CameraCaptureSession.StateCallback(){
-          @Override public void onConfigured(CameraCaptureSession ss){if(activeToken!=token){ss.close();return;}capture=ss;try{submit(token,current,"initial");ready=true;event("ready",token,obj("width",w,"height",h,"torchSupported",flashAvailable,"sensorOrientation",sensorOrientation,"backend","Camera2/YUV420","cameraCapabilities",caps.describe(),"cameraConfig",current.json()));}catch(Exception e){fail(token,"CAPTURE_START_FAILED",e);}}
+          @Override public void onConfigured(CameraCaptureSession ss){if(activeToken!=token){ss.close();return;}capture=ss;try{submit(token,current,"initial");ready=true;event("ready",token,obj("width",w,"height",h,"torchSupported",flashAvailable,"sensorOrientation",sensorOrientation,"backend","Camera2/YUV420","cameraCapabilities",caps.describe(),"cameraConfig",current.json(),"cameraGeometry",obj("key",cameraId+":"+w+"x"+h,"rotation",displayDegrees,"width",w,"height",h)));}catch(Exception e){fail(token,"CAPTURE_START_FAILED",e);}}
           @Override public void onConfigureFailed(CameraCaptureSession ss){ss.close();fail(token,"SESSION_CONFIG_FAILED",null);}
         },worker);
       }catch(Exception e){fail(token,"SESSION_FAILED",e);}}
@@ -159,11 +159,18 @@ public final class MainActivity extends Activity {
       event("controlError",token,obj("id",id,"code","CAMERA_CONTROL_REJECTED","detail",e.getClass().getSimpleName(),"config",old.json()));
     }
   }
+  void inventory(String id){worker.post(()->{JSONObject data=StereoProbe.inventory((CameraManager)getSystemService(CAMERA_SERVICE));js("window.nativeInventoryResult&&window.nativeInventoryResult("+JSONObject.quote(id)+","+data+")");});}
+  void testStereo(String id){runOnUiThread(()->{
+    if(!foreground||checkSelfPermission(Manifest.permission.CAMERA)!=PackageManager.PERMISSION_GRANTED){js("window.nativeStereoResult&&window.nativeStereoResult("+JSONObject.quote(id)+","+obj("status","FAILED","reason","Start normal camera once and grant camera permission first")+")");return;}
+    worker.post(()->{if(probe!=null)probe.cancel();closeCamera();probe=new StereoProbe((CameraManager)getSystemService(CAMERA_SERVICE),worker,data->{probe=null;js("window.nativeStereoResult&&window.nativeStereoResult("+JSONObject.quote(id)+","+data+")");});probe.start();});
+  });}
   public final class Bridge {
+    @JavascriptInterface public void cameraInventory(String id){inventory(id);}
+    @JavascriptInterface public void testStereo(String id){MainActivity.this.testStereo(id);}
     @JavascriptInterface public void startCamera(int token){runOnUiThread(()->start(token));}
     @JavascriptInterface public void stopCamera(int token){runOnUiThread(()->{if(pendingPermission==token)pendingPermission=-1;worker.post(()->{if(activeToken==token)closeCamera();});});}
     @JavascriptInterface public void configureCamera(int token,String id,String mode,int ev,boolean lock,int iso,double shutterMs,int level,boolean torch){worker.post(()->configure(token,id,mode,ev,lock,iso,shutterMs,level,torch));}
-    @JavascriptInterface public void exportReport(String id,String content){runOnUiThread(()->{if(pendingReport!=null){js("window.nativeExportResult("+JSONObject.quote(id)+",false,'EXPORT_BUSY')");return;}pendingReport=content;pendingReportId=id;try{startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE,"marker-lab-android-v0.1.2-diagnostics-"+System.currentTimeMillis()+".json"),SAVE);}catch(Exception e){exportFinished(false,"PICKER_FAILED");}});}
+    @JavascriptInterface public void exportReport(String id,String content){runOnUiThread(()->{if(pendingReport!=null){js("window.nativeExportResult("+JSONObject.quote(id)+",false,'EXPORT_BUSY')");return;}pendingReport=content;pendingReportId=id;try{startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE,"marker-lab-android-v0.1.3-diagnostics-"+System.currentTimeMillis()+".json"),SAVE);}catch(Exception e){exportFinished(false,"PICKER_FAILED");}});}
     @JavascriptInterface public void copyReport(String id,String content){runOnUiThread(()->{try{((android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("Marker Lab diagnostics",content));js("window.nativeExportResult("+JSONObject.quote(id)+",true,'COPIED')");}catch(Exception e){js("window.nativeExportResult("+JSONObject.quote(id)+",false,'COPY_FAILED')");}});}
   }
   void exportFinished(boolean ok,String code){String id=pendingReportId;pendingReport=null;pendingReportId=null;if(id!=null)js("window.nativeExportResult("+JSONObject.quote(id)+","+ok+","+JSONObject.quote(code)+")");}

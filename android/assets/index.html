@@ -19,12 +19,12 @@
 
 .tune-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 7px}.tune-tabs button{min-height:35px;font-size:13px;padding:5px 8px}.tune-tabs button[aria-selected=true]{background:#234e42;border-color:var(--green);color:#b7ffdf}.help{color:var(--muted);font-size:11px;line-height:1.35;margin:0 0 6px}.help strong{color:var(--text)}.tune-row output{min-width:0}.tune-row.camera-row{grid-template-columns:106px minmax(54px,1fr) 61px}.camera-state{background:#10191f;border:1px solid #34414b;border-radius:8px;padding:8px;font-size:12px;margin:6px 0}.camera-state strong{display:block;color:var(--green);font-size:12px}.camera-state p{margin:3px 0}.tune-row input:disabled{opacity:.36}.tune-opt input:disabled{opacity:.4}.mode-help{color:var(--blue);font-size:12px;line-height:1.35;margin:5px 0}.tuning [hidden]{display:none!important}.camera-panel select{padding:7px 8px}.camera-panel label{margin-top:5px}.camera-panel .tune-row label{margin:0}.camera-panel .tune-opt label{margin:0}.tune-row .unit{font-size:10px}.tune-row label{color:var(--text)}
 @media(max-width:800px) and (orientation:portrait){.monitor:not(:fullscreen) .tuning{max-height:36vh;overflow:auto;overscroll-behavior:contain}}.tuning .advanced-content{max-height:none;overflow:visible}.monitor:fullscreen .advanced-content{max-height:none}
-</style></head><body>
-<header><div><h1>Marker Tracking Lab</h1><div class="version">Slot-32 · Android v0.1.2 candidate</div></div><div class="status"><span id="lamp" class="lamp"></span><span id="status">Ready</span></div></header>
+.tune-tabs{grid-template-columns:1fr 1fr 1fr}.map-fields{display:grid;grid-template-columns:1fr minmax(90px,43%);gap:5px;align-items:center;margin:6px 0}.map-fields label{font-size:12px}.map-fields input,.map-fields select{width:100%;min-width:0;background:#0c141c;color:#e1eef6;border:1px solid #52616f;border-radius:6px;padding:8px;font-size:13px}</style></head><body>
+<header><div><h1>Marker Tracking Lab</h1><div class="version">Slot-32 · Android v0.1.3 candidate</div></div><div class="status"><span id="lamp" class="lamp"></span><span id="status">Ready</span></div></header>
 <main><section class="left">
 <div class="card live"><div id="monitor" class="monitor"><div class="bar"><strong id="sourceLabel">Live tracking</strong><button id="full" style="min-height:34px;padding:5px 10px;font-size:12px">Fullscreen</button></div><div class="viewer" id="viewer"><canvas id="screen" width="640" height="480" aria-label="Camera or test image with marker overlays"></canvas><div id="focusBox" class="focus-box" hidden></div><span class="overlay-help" id="info">Select a source to begin</span></div>
 <div class="tuning">
-<div class="tune-tabs" role="tablist" aria-label="Live adjustments"><button id="trackingTab" role="tab" aria-controls="trackingPanel" aria-selected="true">Tracking settings</button><button id="cameraTab" role="tab" aria-controls="cameraPanel" aria-selected="false">Camera &amp; light</button></div>
+<div class="tune-tabs" role="tablist" aria-label="Live adjustments"><button id="trackingTab" role="tab" aria-controls="trackingPanel" aria-selected="true">Tracking settings</button><button id="cameraTab" role="tab" aria-controls="cameraPanel" aria-selected="false">Camera &amp; light</button><button id="mapTab" role="tab" aria-controls="mapPanel" aria-selected="false">3D / map</button></div>
 <div id="trackingPanel" role="tabpanel" aria-labelledby="trackingTab">
 <div class="tunehead"><strong>Marker detection</strong><span class="live-indicator">Does not change camera exposure</span></div>
 <div class="focus-actions"><button id="selectFocus" disabled>Select target area</button><button id="clearFocus" disabled>Full frame</button><span id="focusStatus">Full frame</span></div>
@@ -66,7 +66,37 @@
 <p class="help" id="torchHelp">Controls actual LED intensity when the camera hardware supports it. Lower the level to reduce reflections; turn on the light to see the effect.</p>
 <div class="camera-state" aria-live="off"><strong>Actual camera reading</strong><p id="cameraReadout">Waiting for camera.</p><p id="exposureStatus">No camera active.</p><p id="clippingReadout">Clipping: —</p></div>
 <p class="help">Near-white pixels are a warning, not proof of sensor clipping. Start with a low light level or −1 to −2 EV; keep the black outer ring clearly visible.</p>
-</div></div></div><div class="bar legend"><span class="green">● Detected marker / ID</span><span class="blue">○ Model-supported dome</span><span class="orange">◌ Candidate / top-only</span></div></div>
+</div><div id="mapPanel" role="tabpanel" aria-labelledby="mapTab" hidden>
+ <div class="tunehead"><strong>3D marker lab</strong><span class="live-indicator">Experimental metric estimates</span></div>
+ <p class="help">Use a fixed, directly overhead camera for turntable mapping. Calibrate scale first. Keep camera distance, lens, turntable center and phone orientation unchanged. This does not scan object surfaces.</p>
+ <div class="camera-state"><strong>1 · Camera calibration</strong><p id="calStatus">Not calibrated.</p></div>
+ <div class="map-fields">
+ <label for="markerDiameter">Bright center diameter (mm)</label><input id="markerDiameter" type="number" min="3" max="20" step=".1" value="6">
+ <label for="calDistance">Measured lens-to-sticker distance (mm)</label><input id="calDistance" type="number" min="60" max="2000" step="1" value="200">
+ </div>
+ <p class="help">Aim at one flat sticker, centered and facing the lens. Measure to the sticker, not the table edge. Capture three samples at two or more distances (at least 20% apart), e.g. 200, 250 and 300 mm. This estimates focal scale; full lens distortion calibration is not included yet.</p>
+ <div class="focus-actions"><button id="calSample">Capture sample</button><button id="calReset">Reset calibration</button></div>
+ <p id="xyzStatus" class="help">Live XYZ: —</p>
+ <div class="camera-state"><strong>2 · Calibrate empty turntable map</strong><p id="mapStatus">No saved map.</p></div>
+ <div class="map-fields">
+ <label for="mapDistance">Lens-to-table plane (mm)</label><input id="mapDistance" type="number" min="80" max="2000" value="300">
+ <label for="mapHeight">Dome top height (mm)</label><input id="mapHeight" type="number" min="0" max="60" step=".1" value="15">
+ <label for="mapMode">Landmarks to map</label><select id="mapMode"><option value="both">Flat + detected dome tops</option><option value="flat">Flat only</option><option value="top">Dome tops only</option></select>
+ </div>
+ <p class="help">Remove the object. Center the turntable axis at the crosshair; aim straight down, with the entire pattern visible. Keep ≥4 distinct, spread-out markers. Check the mapped count before adding an object. Dome tops use the entered height; side dots are tracked by the separate dome engine. No hidden points are measured.</p>
+ <div class="focus-actions"><button id="mapCapture">Capture empty map</button><button id="mapResume">Track saved map</button><button id="mapPause">Pause map</button><button id="mapClear">Clear map</button></div>
+ <label class="tune-opt"><input id="mapOverlay" type="checkbox" checked> Show map predictions in camera</label>
+ <p id="mapNotice" class="help" aria-live="polite"></p><p id="mapPose" class="help">Tracking paused. Green = observed, amber = predicted only.</p>
+ <canvas id="mapView" width="360" height="240" aria-label="3D marker map preview" style="width:100%;max-height:210px;background:#0b1219;border-radius:6px"></canvas>
+ <div class="tune-row"><label for="mapYaw">View rotate</label><input id="mapYaw" type="range" min="-180" max="180" value="20" step="1"><output id="mapYawOut">20°</output></div>
+ <div class="tune-row"><label for="mapPitch">View tilt</label><input id="mapPitch" type="range" min="0" max="85" value="35" step="1"><output id="mapPitchOut">35°</output></div>
+ <div class="map-fields"><label for="mapA">Measure from</label><select id="mapA"></select><label for="mapB">Measure to</label><select id="mapB"></select><label for="mapActual">Actual measured distance (mm)</label><input id="mapActual" type="number" min="1" max="2000" step=".1" placeholder="Optional"></div>
+ <p id="mapCoordinates" class="help">Choose a mapped landmark to inspect its coordinates.</p><div class="focus-actions"><button id="mapCompare">Compare distance</button><span id="mapMeasure" class="help">—</span></div>
+ <div class="camera-state"><strong>3 · Camera capabilities</strong><p id="cameraInventoryStatus">Not checked.</p></div>
+ <p class="help">Inventory reads available back-camera characteristics. Stereo test stops the live camera, opens one supported logical-camera pair, and checks whether two actual streams arrive together. It does not yet triangulate stereo images.</p>
+ <div class="focus-actions"><button id="cameraInventory">Check cameras</button><button id="stereoTest">Test dual streams</button></div>
+</div>
+</div></div><div class="bar legend"><span class="green">● Detected marker / ID</span><span class="blue">○ Model-supported dome</span><span class="orange">◌ Candidate / top-only</span></div></div>
 <div id="error" role="alert" hidden></div>
 <div class="controls"><button class="primary" id="camera">Start camera</button><button id="demo">Demo</button><button id="domeDemo">Dome rotation demo</button><button id="torch" disabled>Light unavailable</button><button id="open">Open photo/video</button><button id="stop" disabled>Stop</button><input type="file" id="file" accept="image/*,video/*" hidden></div>
 <div class="metrics"><div class="metric"><strong id="dots">0</strong><span>Visible dots</span></div><div class="metric"><strong id="tracked">0</strong><span>Stable IDs</span></div><div class="metric"><strong id="groups">0</strong><span id="domeCounts">Dome candidates</span></div><div class="metric"><strong id="fps">—</strong><span>Analysis FPS</span></div><div class="metric"><strong id="latency">—</strong><span>Processing ms</span></div><div class="metric"><strong id="retention">—</strong><span>ID retention</span></div><div class="metric"><strong id="res">—</strong><span>Analysis long edge</span></div><div class="metric"><strong id="quality">—</strong><span>Mean contrast</span></div></div>
@@ -438,6 +468,98 @@ const DomeEngine=(()=>{
 })();
 </script>
 
+<script id="map-engine">
+// Reduced pinhole model and fixed overhead turntable mapping.
+// All coordinates in image pixels or millimetres. No surface reconstruction.
+const Map3D=(()=>{
+ const TAU=2*Math.PI, clamp=(x,l,h)=>Math.max(l,Math.min(h,x)), median=a=>{const b=[...a].sort((x,y)=>x-y);return b.length%2?b[(b.length-1)/2]:(b[b.length/2-1]+b[b.length/2])/2};
+ const wrap=x=>((x+Math.PI)%TAU+TAU)%TAU-Math.PI;
+ const major=m=>2*Math.max(m.a||0,m.b||0), circular=m=>Math.min(m.a||0,m.b||0)/Math.max(.001,m.a||0,m.b||0);
+ const norm=(w,h)=>Math.max(w,h);
+ function sample(m,distance,diameter,w,h){
+  // Optical axis distance for a nearly frontal center close to image center.
+  if(!m||!Number.isFinite(distance)||distance<60||distance>2000||!Number.isFinite(diameter)||diameter<3||diameter>20||major(m)<10||circular(m)<.90||m.outerEdge<.45||Math.hypot(m.x-w/2,m.y-h/2)>.16*norm(w,h))return null;
+  return {distance,diameter,f:major(m)*distance/(diameter*norm(w,h))};
+ }
+ function calibrate(samples){
+  if(samples.length<3||new Set(samples.map(s=>s.diameter)).size!==1)return null;
+  const ds=samples.map(s=>s.distance);
+  if(Math.max(...ds)/Math.min(...ds)<1.2)return null;
+  const f=median(samples.map(s=>s.f)),deviation=Math.max(...samples.map(s=>Math.abs(s.f-f)/f));
+  if(!Number.isFinite(f)||f<.2||f>5||deviation>.12)return null;
+  return {f,diameter:samples[0].diameter,samples:samples.length,deviation};
+ }
+ function estimate(m,cal,w,h){
+  if(!cal||major(m)<6||circular(m)<.28||m.outerEdge<.45)return null;
+  const f=cal.f*norm(w,h),Z=f*cal.diameter/major(m);
+  if(!Number.isFinite(Z)||Z<30||Z>3000)return null;
+  return {x:(m.x-w/2)*Z/f,y:(h/2-m.y)*Z/f,z:Z,tilt:Math.acos(clamp(circular(m),0,1))*180/Math.PI};
+ }
+ // Plane intersections from directly overhead; dome tops are a separate plane.
+ function createMap(marks,cal,w,h,distance,height,mode){
+  if(!cal||!Number.isFinite(distance)||!Number.isFinite(height)||distance<80||distance>2000||height<0||height>60||height>=distance-50)return null;
+  const f=cal.f*norm(w,h),points=[];
+  for(const m of marks){
+   if(m.age<3||circular(m)<.81||m.outerEdge<.45||!['flat','top'].includes(m.type)||mode!=='both'&&mode!==m.type)continue;
+   const z=m.type==='top'?height:0,depth=distance-z,expected=f*cal.diameter/depth;
+   if(Math.abs(major(m)/expected-1)>.26)continue;
+   points.push({id:'M'+(points.length+1),type:m.type,x:(m.x-w/2)*depth/f,y:(h/2-m.y)*depth/f,z});
+  }
+  if(points.length<4||points.length>100)return null;
+  // Require spatial spread (non-collinear) and at least one off-axis point.
+  const xx=points.map(p=>p.x),yy=points.map(p=>p.y);
+  if(Math.min(Math.max(...xx)-Math.min(...xx),Math.max(...yy)-Math.min(...yy))<15)return null;
+  return {points,distance,height,mode,cal:{...cal},aspect:Math.min(w,h)/norm(w,h),portrait:h>w,created:Date.now()};
+ }
+ function project(p,map,w,h,angle){
+  const f=map.cal.f*norm(w,h),z=map.distance-p.z,c=Math.cos(angle),s=Math.sin(angle);
+  return {x:w/2+f*(p.x*c+p.y*s)/z,y:h/2+f*(p.x*s-p.y*c)/z,diam:f*map.cal.diameter/z};
+ }
+ // Match one-to-one using proximity and expected scale. Type classification is
+ // a soft hint: real detections can lose their dome group on reappearance.
+ function evaluate(map,marks,w,h,angle){
+  const pairs=[],tol=Math.max(4,norm(w,h)*.013),pred=map.points.map(p=>project(p,map,w,h,angle));
+  for(let i=0;i<pred.length;i++){
+   const p=pred[i];
+   for(let j=0;j<marks.length;j++){
+    const m=marks[j],dx=p.x-m.x,dy=p.y-m.y;if(Math.abs(dx)>tol||Math.abs(dy)>tol)continue;const d=Math.sqrt(dx*dx+dy*dy);
+    if(d>tol||Math.abs(major(m)/p.diam-1)>.32)continue;
+    pairs.push({i,j,d,cost:d+(m.type===map.points[i].type?0:tol*.2)});
+   }
+  }
+  pairs.sort((a,b)=>a.cost-b.cost);const I=new Set(),J=new Set(),matches=[];
+  let sq=0;
+  for(const p of pairs){if(I.has(p.i)||J.has(p.j))continue;I.add(p.i);J.add(p.j);matches.push(p);sq+=p.d*p.d}
+  const rms=matches.length?Math.sqrt(sq/matches.length):Infinity;
+  return {angle:wrap(angle),matches,rms,score:matches.length-(Number.isFinite(rms)?rms/tol*.8:1),pred,tol};
+ }
+ function locate(map,marks,w,h){
+  if(!map||marks.length<4||Math.abs(map.aspect-Math.min(w,h)/norm(w,h))>.035||map.portrait!==(h>w))return {state:'lost',reason:'frame or marker count changed'};
+  // Global search: independent of volatile raw IDs, so can recover after occlusion.
+  const eligible=marks.filter(m=>circular(m)>.70&&major(m)>=5&&m.outerEdge>=.4).slice(0,150);
+  if(eligible.length<4)return {state:'lost',reason:'too few eligible observations'};
+  const step=TAU/144,coarse=[];
+  for(let a=0;a<TAU-.00001;a+=step)coarse.push(evaluate(map,eligible,w,h,a));
+  coarse.sort((a,b)=>b.score-a.score);
+  const refine=q=>{let best=q;for(let k=-5;k<=5;k++){const b=evaluate(map,eligible,w,h,q.angle+k*step/5);if(b.score>best.score)best=b}return best};
+  let best=refine(coarse[0]);
+  const other=coarse.find(q=>Math.abs(wrap(q.angle-best.angle))>Math.PI/18);
+  let rival=other?refine(other):null;
+  if(rival&&rival.score>best.score&&Math.abs(wrap(rival.angle-best.angle))>Math.PI/18){const swap=best;best=rival;rival=swap}
+  // Never use a hidden-only prediction as an observation. Need distinct and spread anchors.
+  if(best.matches.length<4||best.rms>best.tol*.55)return {state:'lost',reason:'insufficient geometric agreement',matched:best.matches.length};
+  if(rival&&rival.matches.length>=best.matches.length-1&&rival.score>best.score-.65)return {state:'ambiguous',reason:'multiple rotational solutions',matched:best.matches.length};
+  const pts=best.matches.map(p=>map.points[p.i]),spread=Math.max(...pts.map(p=>Math.hypot(p.x,p.y)))-Math.min(...pts.map(p=>Math.hypot(p.x,p.y)));
+  const mx=pts.reduce((s,p)=>s+p.x,0)/pts.length,my=pts.reduce((s,p)=>s+p.y,0)/pts.length;
+  const area=pts.reduce((s,p)=>{const x=p.x-mx,y=p.y-my;return [s[0]+x*x,s[1]+y*y,s[2]+x*y]},[0,0,0]);
+  if(area[0]*area[1]-area[2]*area[2]<3000)return {state:'lost',reason:'anchors nearly collinear',matched:best.matches.length};
+  const observed=new Map(best.matches.map(p=>[p.i,eligible[p.j].id]));
+  return {state:'tracked',angle:best.angle,rms:best.rms,matched:best.matches.length,predicted:map.points.length-best.matches.length,points:map.points.map((p,i)=>({...best.pred[i],id:p.id,observed:observed.has(i),raw:observed.get(i)})),spread};
+ }
+ const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
+ return {sample,calibrate,estimate,createMap,project,locate,distance,major,circular};
+})();
+</script>
 <script id="exposure-assist">
 const ExposureAssist=(()=>{
  const clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
@@ -466,7 +588,7 @@ const ExposureAssist=(()=>{
 </script>
 <script id="app">
 'use strict';
-const $=id=>document.getElementById(id), V='0.1.2', traceKey='markerlab.android.trace.'+V,testKey='markerlab.android.test.v012';
+const $=id=>document.getElementById(id), V='0.1.3', traceKey='markerlab.android.trace.'+V,testKey='markerlab.android.test.v013';
 const makeSession=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36);let session=makeSession(),epoch=performance.now();
 let seq=0,events=[],previous=[],testState=null,source='none',sourceOp=null,stream=null,media=null,url=null,raf=0,runToken=0,starting=false,guideVisible=false,frames=0,lastFrame=0,lastSample=0,lastVideoTime=-1,frameTimes=[],latest=null,lastSourceResult=null,lastReportSize=0,watchdogReported=false,analysisDims=null,orientationHintUntil=0,lastRotationAttempt=0,orientationTimer=0,orientationState=null,focus=null,focusDraft=null,focusStart=null,focusSelecting=false;
 let nativeSequence=-1,nativeFetchStart=0,nativeTorch=false,nativeTorchSupported=false,nativeExports=new Map(),nativeTorchChecks=new Set();
@@ -519,11 +641,11 @@ preview.addEventListener('pointerup',e=>{if(!focusSelecting||!focusStart)return;
 });
 preview.addEventListener('pointercancel',()=>{focusStart=null;focusDraft=null;focusSelecting=false;syncFocus();log('STATE','FOCUS_SELECTION_CANCELED',{reason:'pointer cancellation'})});
 window.addEventListener('resize',drawFocusBox);
-function stopInternal(reason='stop'){if(source==='camera')AndroidMarker.stopCamera(runToken);nativeSequence=-1;nativeTorch=false;nativeTorchSupported=false;nativeTorchChecks.clear();resetNativeCamera();runToken++;starting=false;cancelAnimationFrame(raf);raf=0;const prior=source;if(latest)lastSourceResult={...latest};$('torch').disabled=true;$('torch').textContent='Light unavailable';if(media&&media.tagName==='VIDEO'){media.pause();media.srcObject=null;media.removeAttribute('src');media.load()}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}if(url){URL.revokeObjectURL(url);url=null}media=null;source='none';clearFocus('source stopped',false);tracker.reset();domeTracker.reset();lastDomeSettings=null;frames=0;frameTimes=[];latest=null;lastVideoTime=-1;analysisDims=null;orientationHintUntil=0;lastRotationAttempt=0;setStatus('Ready');$('stop').disabled=true;$('camera').disabled=false;$('sourceLabel').textContent='Live tracking';$('info').textContent='Select a source to begin';showEmpty();updateMetrics(null);if(prior!=='none')log('OPERATION_RESULT','SOURCE_STOPPED',{prior,reason});}
+function stopInternal(reason='stop'){mapStop(reason);cameraIdentity=null;if(source==='camera')AndroidMarker.stopCamera(runToken);nativeSequence=-1;nativeTorch=false;nativeTorchSupported=false;nativeTorchChecks.clear();resetNativeCamera();runToken++;starting=false;cancelAnimationFrame(raf);raf=0;const prior=source;if(latest)lastSourceResult={...latest};$('torch').disabled=true;$('torch').textContent='Light unavailable';if(media&&media.tagName==='VIDEO'){media.pause();media.srcObject=null;media.removeAttribute('src');media.load()}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}if(url){URL.revokeObjectURL(url);url=null}media=null;source='none';clearFocus('source stopped',false);tracker.reset();domeTracker.reset();lastDomeSettings=null;frames=0;frameTimes=[];latest=null;lastVideoTime=-1;analysisDims=null;orientationHintUntil=0;lastRotationAttempt=0;setStatus('Ready');$('stop').disabled=true;$('camera').disabled=false;$('sourceLabel').textContent='Live tracking';$('info').textContent='Select a source to begin';showEmpty();updateMetrics(null);mapStatus();if(prior!=='none')log('OPERATION_RESULT','SOURCE_STOPPED',{prior,reason});}
 function begin(kind,id){stopInternal('switch source');sourceOp=id;source=kind;starting=true;lastFrame=performance.now();lastSample=0;watchdogReported=false;$('error').hidden=true;$('stop').disabled=false;$('camera').disabled=kind==='camera';setStatus('Starting…');log('OPERATION_START','SOURCE_START',{kind},id);return runToken}
 function activate(kind,token,meta){if(token!==runToken)return false;starting=false;source=kind;syncFocus();setStatus(kind==='photo'?'Photo loaded':kind==='demo'?'Demo running':'Tracking',true);$('sourceLabel').textContent=kind==='camera'?'Rear / active camera':kind==='demo'?'Synthetic marker scene':kind==='photo'?'Photo analysis':'Video analysis';$('info').textContent='Live overlay · image coordinates';log('STATE','SOURCE_ACTIVE',{kind,...meta});if(kind==='camera')nativeTick();else tick();return true}
-function startCamera(){const id=action('START_CAMERA'),token=begin('camera',id);nativeSequence=-1;try{AndroidMarker.startCamera(token)}catch(e){error('NATIVE_START_FAILED',e,id);stopInternal('native start failed')}}
-function cameraTab(open){$('trackingTab').setAttribute('aria-selected',String(!open));$('cameraTab').setAttribute('aria-selected',String(open));$('trackingPanel').hidden=open;$('cameraPanel').hidden=!open;action('OPEN_TUNING_TAB',{tab:open?'camera':'tracking'})}
+function startCamera(){if(stereoPending)return;const id=action('START_CAMERA'),token=begin('camera',id);nativeSequence=-1;try{AndroidMarker.startCamera(token)}catch(e){error('NATIVE_START_FAILED',e,id);stopInternal('native start failed')}}
+function cameraTab(open){const tab=open==='map'?'map':open?'camera':'tracking';for(const t of ['tracking','camera','map']){$(t+'Tab').setAttribute('aria-selected',String(t===tab));$(t+'Panel').hidden=t!==tab}action('OPEN_TUNING_TAB',{tab});if(tab==='map'){mapStatus();renderMap()}}
 function resetNativeCamera(){
  clearTimeout(cameraDebounce);clearTimeout(requestTimeout);cameraCaps=null;cameraConfig=null;cameraDesired=null;cameraTelemetry=null;cameraInFlight=null;cameraQueued=null;exposureMetrics=null;lastExposureMeasure=0;lastAssistRequest=0;assistStatus='';assistPaused=false;testedModes.clear();testedEv=false;syncCameraUI();
 }
@@ -592,7 +714,7 @@ function sampleExposure(p,w,h,marks,now){
 window.nativeCameraEvent=(type,token,data)=>{
  if(token!==runToken||source!=='camera')return;
  if(type==='ready'){
-  media=document.createElement('canvas');nativeTorchSupported=!!data.torchSupported;cameraCaps=data.cameraCapabilities;cameraConfig=data.cameraConfig;cameraDesired={...cameraConfig};activate('camera',token,data);syncCameraUI()
+  cameraIdentity=data.cameraGeometry||null;media=document.createElement('canvas');nativeTorchSupported=!!data.torchSupported;cameraCaps=data.cameraCapabilities;cameraConfig=data.cameraConfig;cameraDesired={...cameraConfig};activate('camera',token,data);syncCameraUI()
  }else if(type==='error'){error(data.code||'NATIVE_CAMERA_FAILED',Error(data.detail||data.code));stopInternal('native camera failed')}
  else if(type==='controlApplied'){
   const op=cameraInFlight?.id===data.id?cameraInFlight:null;
@@ -615,7 +737,7 @@ window.nativeCameraEvent=(type,token,data)=>{
  }else if(type==='controlCaptureFailed'){log('ERROR','CAMERA_CONTROL_CAPTURE_FAILED',{reason:data.reason},data.id);$('exposureStatus').textContent='Capture request failed; reset camera.'}
 };
 window.nativePaused=()=>{if(source==='camera'){log('STATE','ACTIVITY_PAUSED',{torchWasRequested:nativeTorch});stopInternal('activity paused')}};
-window.nativeOrientation=angle=>{log('STATE','NATIVE_DISPLAY_ROTATION',{degrees:angle});scheduleOrientation('Android display rotation')};
+window.nativeOrientation=angle=>{if(cameraIdentity)cameraIdentity.rotation=angle;if(mapActive)mapStop('phone rotated');log('STATE','NATIVE_DISPLAY_ROTATION',{degrees:angle});scheduleOrientation('Android display rotation')};
 async function nativeTick(){
  if(source!=='camera'||starting)return;const token=runToken;nativeFetchStart=performance.now();
  try{const res=await fetch('/frame?token='+token+'&after='+nativeSequence+'&edge='+settings().resolution,{cache:'no-store'});if(token!==runToken)return;if(!res.ok)throw Error('Native frame response '+res.status);
@@ -664,8 +786,8 @@ function tick(){if(source==='none'||starting)return;const s=settings(),now=sourc
   else if(rotation.kind==='reacquire'||Math.abs(oldDims.w/oldDims.h-w/h)>.04){domeTracker.suspend();log('STATE','DOME_IDENTITY_INVALIDATED',{reason:'ambiguous frame orientation'})}
  }
  const domeSettings=source==='demo'&&demoKind==='dome'?{...s,mode:'dome'}:s;const domes=domeTracker.update(result.visible,domeSettings,performance.now(),source==='demo'&&demoKind==='legacy'),groups=domes.groups;
- ctx.drawImage(work,0,0);overlay(result.visible,groups,s,w,domes.labels);drawFocusBox();
- const done=performance.now();frames++;lastFrame=done;if(watchdogReported){log('STATE','FRAME_FLOW_RESTORED');setStatus(source==='demo'?'Demo running':'Tracking',true)}watchdogReported=false;frameTimes.push(done);while(frameTimes.length>1&&done-frameTimes[0]>2000)frameTimes.shift();latest={kind:source,count:d.marks.length,stable:result.visible.filter(t=>t.age>=4).length,groups:groups.length,fullGroups:groups.filter(g=>g.complete).length,partial:groups.filter(g=>!g.complete).length,groupDotCounts:groups.map(g=>g.dots.length),domeTracking:{modelGroups:groups.filter(g=>g.kind==='model').length,topOnly:groups.filter(g=>g.kind==='anchor').length,flatLike:domes.flatLike,unclassified:domes.unclassified,remembered:domes.remembered,stats:domes.stats,objects:groups.map(g=>({id:g.domeId,kind:g.kind,identity:g.identity,visible:g.dots.length,pose:g.pose,slots:g.dots.map(m=>domes.labels.get(m.id)?.text||null)}))},focusAreaPercent:focusArea(focus),edgeFiltered:d.edgeFiltered,outerEdgeConfirmed:d.marks.filter(m=>m.outerEdge>=.5).length,fps:source==='photo'||frameTimes.length<2?null:(frameTimes.length-1)*1000/(done-frameTimes[0]),ms:done-now,captureMs:started-now,readMs:readDone-started,detectMs:detectDone-readDone,overlayMs:done-detectDone,retention:result.retention,w,h,contrast:d.marks.length?Math.round(d.marks.reduce((a,m)=>a+m.contrast,0)/d.marks.length):null,rejected:d.rej,highlightRecovered:d.highlightRecovered,highlightRejected:d.highlightRejected,frames,appliedSettings:s,nativeCamera:source==='camera'?{backend:'Camera2',frameSequence:nativeSequence,torchRequested:nativeTorch,torchSupported:nativeTorchSupported,requestedControls:cameraConfig,reported:cameraTelemetry,exposureMetrics}:null,orientation:orientationSnapshot(),rotation};
+ mapFrame(result.visible,domes,w,h);ctx.drawImage(work,0,0);overlay(result.visible,groups,s,w,domes.labels);mapOverlayDraw(w,h);drawFocusBox();
+ const done=performance.now();frames++;lastFrame=done;if(watchdogReported){log('STATE','FRAME_FLOW_RESTORED');setStatus(source==='demo'?'Demo running':'Tracking',true)}watchdogReported=false;frameTimes.push(done);while(frameTimes.length>1&&done-frameTimes[0]>2000)frameTimes.shift();latest={globalMarkerMap:mapStats(),kind:source,count:d.marks.length,stable:result.visible.filter(t=>t.age>=4).length,groups:groups.length,fullGroups:groups.filter(g=>g.complete).length,partial:groups.filter(g=>!g.complete).length,groupDotCounts:groups.map(g=>g.dots.length),domeTracking:{modelGroups:groups.filter(g=>g.kind==='model').length,topOnly:groups.filter(g=>g.kind==='anchor').length,flatLike:domes.flatLike,unclassified:domes.unclassified,remembered:domes.remembered,stats:domes.stats,objects:groups.map(g=>({id:g.domeId,kind:g.kind,identity:g.identity,visible:g.dots.length,pose:g.pose,slots:g.dots.map(m=>domes.labels.get(m.id)?.text||null)}))},focusAreaPercent:focusArea(focus),edgeFiltered:d.edgeFiltered,outerEdgeConfirmed:d.marks.filter(m=>m.outerEdge>=.5).length,fps:source==='photo'||frameTimes.length<2?null:(frameTimes.length-1)*1000/(done-frameTimes[0]),ms:done-now,captureMs:started-now,readMs:readDone-started,detectMs:detectDone-readDone,overlayMs:done-detectDone,retention:result.retention,w,h,contrast:d.marks.length?Math.round(d.marks.reduce((a,m)=>a+m.contrast,0)/d.marks.length):null,rejected:d.rej,highlightRecovered:d.highlightRecovered,highlightRejected:d.highlightRejected,frames,appliedSettings:s,nativeCamera:source==='camera'?{backend:'Camera2',frameSequence:nativeSequence,torchRequested:nativeTorch,torchSupported:nativeTorchSupported,requestedControls:cameraConfig,reported:cameraTelemetry,exposureMetrics}:null,orientation:orientationSnapshot(),rotation};
  updateMetrics(latest);if(frames===1)log('OPERATION_RESULT','FIRST_FRAME_PROCESSED',{...latest});if(done-lastSample>2000){lastSample=done;log('PROGRESS','TRACKING_SAMPLE',latest)}refreshGuide();
  if(source!=='photo')raf=requestAnimationFrame(source==='camera'?nativeTick:tick);
  }catch(e){error('ANALYSIS_FAILED',e);stopInternal('analysis failed')}}
@@ -678,12 +800,16 @@ const stepDefs=[
  {title:'Flat target tracking',instruction:'Select Flat ring markers. Aim at several real ring dots, move the phone slowly, and turn it sideways and back. Confirm IDs follow the dots where their identity is clear and detection resumes if the view changes.',expect:'At least one stable marker and visual confirmation of tracking in portrait and landscape. Ambiguous views may reacquire.',check:()=>source==='camera'&&settings().mode==='flat'&&latest?.stable>=1&&frames>=10},
  {title:'Six-dot dome',instruction:'Select Dome targets. Aim at one dome, rotate it slowly through a full turn, and watch the D-number and side labels. Try the Dome rotation demo first. If a model cannot be fitted, D1-? indicates uncertain dots. After a blind gap, an E-number indicates a new side phase reference.',expect:'A persistent dome candidate and visual confirmation that the top and returning side IDs follow the physical markers. Tilt/phase are approximate; ambiguity is reported.',check:()=>source==='camera'&&settings().mode==='dome'&&latest?.groups>=1},
  {title:'Settings and reset',instruction:'Adjust all five sliders, try higher resolution, toggle IDs/trails and optional visible outer ring for the flat sheet, then tap Reset IDs. Check that overlays respond.',expect:'A fresh frame with detections after reset and a logged settings change.',check:()=>!!latest&&latest.count>0&&events.some(e=>e.event==='SETTING_CHANGED'&&e.testStepId===testState?.step)&&events.some(e=>e.event==='IDS_RESET'&&e.testStepId===testState?.step)},
+ {title:'Camera inventory and dual streams',instruction:'Open 3D / map, tap Check cameras, then Test dual streams. The test stops preview. Read the result, then restart the normal camera.',expect:'Inventory returned and actual dual-stream test produced a result (unsupported is a valid capability outcome).',check:()=>!!cameraInventoryResult&&!!stereoResult&&!stereoPending},
+ {title:'Scale calibration',instruction:'Use one centered frontal sticker and enter measured distance and actual bright-center diameter. Capture at least three samples across two or more distances.',expect:'Accepted scale fit; visually check live XYZ and compare Z with measured distance.',check:()=>!!calibration&&events.some(e=>e.event==='CALIBRATION_SAVED')},
+ {title:'Empty turntable map and recovery',instruction:'Aim straight down with axis centered, full frame, empty table. Set measured distance and dome height. Capture empty map, rotate slowly, then cover some markers and uncover them. Check green observed and amber predicted IDs. Test pause/resume and map view.',expect:'Four or more matched landmarks; predicted points are not measured; verify labels and count.',check:()=>!!savedMap&&mapResult?.state==='tracked'&&mapResult.matched>=4},
+ {title:'Map measurement',instruction:'Choose two map landmarks, physically measure their center-to-center distance, enter it and tap Compare distance. Look at discrepancy.',expect:'Distance comparison recorded. No fixed accuracy guarantee.',check:()=>!!measurement&&measurement.actualMm>0},
  {title:'Export diagnostics',instruction:'Tap Export diagnostics. Confirm that a JSON file is saved through the Android file picker.',expect:'Nonempty diagnostic report generated; confirm the Android document save.',check:()=>lastReportSize>0}
 ];
 function refreshGuide(){const g=$('guide');if(!testState||!testState.active){g.hidden=!guideVisible;return}g.hidden=!guideVisible;const st=stepDefs[testState.step],ready=!!st.check();$('stepTitle').textContent=(testState.step+1)+' / '+stepDefs.length+' · '+st.title;$('stepText').textContent=st.instruction;$('stepEvidence').textContent=st.expect+' '+(ready?'Automatic evidence present; confirm visually.':'Waiting for automatic evidence.');$('pass').disabled=!ready;$('fail').disabled=false;$('next').hidden=true}
 function startTest(){action('START_GUIDED_TEST');guideVisible=true;if(testState?.active){refreshGuide();return}testState={id:'test-'+Date.now(),version:V,start:new Date().toISOString(),step:0,active:true,results:[],stepStarted:Date.now()};lastReportSize=0;$('notes').value='';saveLocal(testKey,testState);log('TEST','STEP_STARTED',{step:0});refreshGuide()}
 function recordResult(pass){if(!testState?.active)return;const st=stepDefs[testState.step];if(pass&&!st.check())return;const e={step:testState.step,title:st.title,pass,resultSource:pass?'AUTO_EVIDENCE_PLUS_MANUAL_PASS':'MANUAL_FAIL',durationMs:Date.now()-testState.stepStarted,evidence:latest,notes:sanitize($('notes').value),expected:st.expect};testState.results.push(e);log('TEST_RESULT',pass?'STEP_PASSED':'STEP_FAILED',e);$('notes').value='';if(!pass||testState.step===stepDefs.length-1){testState.active=false;testState.end=new Date().toISOString();testState.overall=pass?'PASS':'FAIL';log('TEST','GUIDED_TEST_FINISHED',{overall:testState.overall});$('stepTitle').textContent='Test '+testState.overall;$('stepText').textContent='Export diagnostics to share the results.';$('stepEvidence').textContent='';$('pass').disabled=true;$('fail').disabled=true}else{testState.step++;if(testState.step===stepDefs.length-1)lastReportSize=0;testState.stepStarted=Date.now();log('TEST','STEP_STARTED',{step:testState.step})}saveLocal(testKey,testState);refreshGuide()}
-function report(){return {app:'Marker Tracking Lab',platform:'android',cameraBackend:'Camera2',version:V,session,generatedUtc:new Date().toISOString(),summary:{source,settings:settings(),cameraCapabilities:cameraCaps,cameraConfig,cameraTelemetry,exposureMetrics,metrics:latest,lastSourceResult,markerGeometry:{centerMm:6,outerMm:10,domeDiameterMm:35.05,domeHeightMm:14.99,assumedSideRing:{count:5,radiusMm:settings().sideRadius,dropMm:settings().sideDrop,calibrated:false}},testResult:testState?.overall||'UNTESTED',firstFailedStep:testState?.results?.find(r=>!r.pass)?.title||null,errors:events.filter(e=>e.category==='ERROR').length,storageAvailable:saveLocal(traceKey,[...previous,...events].slice(-700))},guidedTest:testState,events:events.filter(e=>e.version===V&&e.session===session),previousSessions:previous.filter(e=>e.version===V&&e.session!==session),eventScope:'Current app version; previous sessions separated'}}
+function report(){return {app:'Marker Tracking Lab',platform:'android',cameraBackend:'Camera2',version:V,session,generatedUtc:new Date().toISOString(),summary:{globalMarkerMap:mapStats(),source,settings:settings(),cameraCapabilities:cameraCaps,cameraConfig,cameraTelemetry,exposureMetrics,metrics:latest,lastSourceResult,markerGeometry:{centerMm:6,outerMm:10,domeDiameterMm:35.05,domeHeightMm:14.99,assumedSideRing:{count:5,radiusMm:settings().sideRadius,dropMm:settings().sideDrop,calibrated:false}},testResult:testState?.overall||'UNTESTED',firstFailedStep:testState?.results?.find(r=>!r.pass)?.title||null,errors:events.filter(e=>e.category==='ERROR').length,storageAvailable:saveLocal(traceKey,[...previous,...events].slice(-700))},guidedTest:testState,events:events.filter(e=>e.version===V&&e.session===session),previousSessions:previous.filter(e=>e.version===V&&e.session!==session),eventScope:'Current app version; previous sessions separated'}}
 function freshDiagnostics(){
  if(!window.confirm('Start a fresh diagnostic session? Existing retained event history for this version will be cleared. Export first if you want to keep it. Camera and settings stay unchanged.'))return;
  session=makeSession();epoch=performance.now();seq=0;previous=[];events=[];lastReportSize=0;lastSourceResult=null;saveLocal(traceKey,[]);
@@ -702,6 +828,99 @@ $('torchLevel').oninput=()=>{if(!cameraControlsActive())return;cameraDesired.tor
 $('resetCamera').onclick=()=>{if(!cameraControlsActive())return;const c=cameraCaps;assistPaused=false;cameraDesired={mode:'auto',evSteps:0,locked:false,iso:Math.max(c.isoMin,Math.min(c.isoMax,100)),shutterMs:Math.max(c.shutterMinMs,Math.min(c.shutterMaxMs,5)),torchLevel:c.torchDefault,torch:false};syncCameraUI();enqueueCamera('reset camera',true)};
 let prior=settings();for(const k of Object.keys(defaults)){const el=$(k);el.addEventListener('input',()=>syncSettings());el.addEventListener('change',()=>{const s=syncSettings(),id=action('CHANGE_SETTING',{key:k,before:prior[k],after:s[k]});log('OPERATION_RESULT','SETTING_CHANGED',{key:k,before:prior[k],after:s[k]},id);prior=s;if(source==='photo')tick();refreshGuide()})}
 $('defaults').onclick=()=>{const id=action('RESET_SETTINGS',{before:settings()});setSettings();prior=settings();tracker.reset();domeTracker.reset();lastDomeSettings=null;log('OPERATION_RESULT','SETTINGS_RESET',{after:prior},id);if(source==='photo')tick();refreshGuide()};
-setSettings();syncCameraUI();showEmpty();orientationState=orientationSnapshot();log('STATE','APP_STARTED',{secure:window.isSecureContext,cameraSupported:typeof AndroidMarker!=='undefined',platform:'android',cameraBackend:'Camera2',orientation:orientationState,diagnosticsScope:'version-specific current session'});if(testState?.active){guideVisible=true;refreshGuide()};
+// The map is local on this device; coordinates never enter diagnostic events.
+const mapStorage='markerlab.android.map.v1',calStorage='markerlab.android.scale.v1';
+let calibration=readLocal(calStorage,null),calSamples=[],savedMap=readLocal(mapStorage,null),mapActive=false,mapResult=null,mapLastFrame=null,mapLastSolve=0,mapLastState='',cameraIdentity=null,cameraInventoryResult=null,stereoResult=null,stereoPending=null,measurement=null;
+function lensKey(){return cameraIdentity?.key||null}
+function usableCal(w,h){return calibration&&lensKey()===calibration.key&&Math.abs(calibration.aspect-Math.min(w,h)/Math.max(w,h))<.035?calibration:null}
+function mapCompatible(w,h){return savedMap&&usableCal(w,h)&&savedMap.key===lensKey()&&Math.abs(savedMap.cal.f/calibration.f-1)<.001&&savedMap.cal.diameter===calibration.diameter&&savedMap.portrait===(h>w)&&savedMap.rotation===cameraIdentity?.rotation}
+function mapStats(){
+ return {calibrated:!!calibration,calibration:calibration?{diameterMm:calibration.diameter,sampleCount:calibration.samples,scaleSpreadPct:Math.round(calibration.deviation*1000)/10,method:'front-facing marker reduced pinhole (no distortion calibration)'}:null,sampleCount:calSamples.length,savedMap:savedMap?{count:savedMap.points.length,flat:savedMap.points.filter(p=>p.type==='flat').length,top:savedMap.points.filter(p=>p.type==='top').length,planeDistanceMm:savedMap.distance,domeHeightMm:savedMap.height}:null,active:mapActive,state:mapResult?.state||'paused',matched:mapResult?.matched||0,predicted:mapResult?.predicted||0,residualPx:Number.isFinite(mapResult?.rms)?Math.round(mapResult.rms*100)/100:null,angleDegrees:mapResult?.state==='tracked'?Math.round(mapResult.angle*180/Math.PI*10)/10:null,reason:mapResult?.reason||null,measurement,cameraInventory:cameraInventoryResult,stereoProbe:stereoResult};
+}
+function mapStatus(){
+ const active=source==='camera'&&!starting,valid=!!(mapLastFrame&&active&&usableCal(mapLastFrame.w,mapLastFrame.h)),compatible=!!(valid&&mapCompatible(mapLastFrame.w,mapLastFrame.h));
+ $('calStatus').textContent=(calibration?'Saved scale calibration · '+calibration.samples+' samples · spread '+(calibration.deviation*100).toFixed(1)+'%'+(active&&!valid?' · lens/frame mismatch or waiting for frame':''):'Not calibrated')+' · '+calSamples.length+' new sample(s)';
+ $('calSample').disabled=!active||!mapLastFrame||!!stereoPending;
+ $('mapCapture').disabled=!valid||!!stereoPending;$('mapResume').disabled=!compatible||mapActive||!!stereoPending;$('mapPause').disabled=!mapActive;$('mapClear').disabled=!savedMap;
+ $('cameraInventory').disabled=!!stereoPending;$('stereoTest').disabled=!!stereoPending;
+ $('mapStatus').textContent=savedMap?savedMap.points.length+' saved landmarks · '+savedMap.points.filter(p=>p.type==='top').length+' dome tops · '+savedMap.points.filter(p=>p.type==='flat').length+' flat-like'+(active&&!compatible?' · reference incompatible':''):'No saved map.';
+ $('mapPose').textContent=!mapActive?'Tracking paused.':mapResult?.state==='tracked'?mapResult.matched+' observed · '+mapResult.predicted+' predicted · '+(mapResult.angle*180/Math.PI).toFixed(1)+'° · residual '+mapResult.rms.toFixed(1)+' px':(mapResult?.state||'waiting')+' · '+(mapResult?.reason||'awaiting frame');
+}
+function mapStop(reason){if(mapActive)log('STATE','MAP_TRACKING_PAUSED',{reason});mapActive=false;mapResult=null;mapLastFrame=null;mapLastSolve=0;mapLastState='';$('xyzStatus').textContent='Live XYZ: —';mapStatus()}
+function mapFrame(marks,domes,w,h){
+ if(source!=='camera')return;
+ const candidates=marks.map(m=>({...m,type:domes.labels.get(m.id)?.type==='top'?'top':domes.labels.has(m.id)?'side':m.outerEdge>=.45?'flat':'unknown'}));
+ mapLastFrame={marks:candidates,w,h,at:performance.now()};
+ const cal=usableCal(w,h),choice=candidates.filter(m=>m.age>=3&&m.outerEdge>=.45).sort((a,b)=>Math.hypot(a.x-w/2,a.y-h/2)-Math.hypot(b.x-w/2,b.y-h/2))[0],xyz=choice&&Map3D.estimate(choice,cal,w,h);
+ $('xyzStatus').textContent=xyz?'Nearest center #'+choice.id+' · X '+xyz.x.toFixed(1)+' · Y '+xyz.y.toFixed(1)+' · Z '+xyz.z.toFixed(1)+' mm (estimate)':'Live XYZ: no calibrated, eligible center';
+ if(mapActive&&!mapCompatible(w,h)){mapStop('camera geometry changed');return}
+ if(mapActive&&performance.now()-mapLastSolve>=220){
+  mapLastSolve=performance.now();mapResult=Map3D.locate(savedMap,candidates,w,h);
+  if(mapResult.state!==mapLastState){mapLastState=mapResult.state;log('STATE','MAP_POSE_STATE',{state:mapResult.state,matched:mapResult.matched||0,reason:mapResult.reason||null})}
+  renderMap();
+ }
+ mapStatus();
+}
+function mapOverlayDraw(w,h){
+ if(source!=='camera'||!calibration||$('mapPanel').hidden&&!mapActive)return;
+ ctx.save();ctx.strokeStyle='#89d8ff';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(w/2-9,h/2);ctx.lineTo(w/2+9,h/2);ctx.moveTo(w/2,h/2-9);ctx.lineTo(w/2,h/2+9);ctx.stroke();
+ if(mapActive&&$('mapOverlay').checked&&mapResult?.state==='tracked'&&performance.now()-mapLastSolve<500){
+   ctx.font=Math.max(11,w/65)+'px system-ui';ctx.lineWidth=2;
+   for(const p of mapResult.points){ctx.strokeStyle=p.observed?'#60f0bd':'#ffbf61';ctx.fillStyle=ctx.strokeStyle;ctx.setLineDash(p.observed?[]:[3,3]);ctx.beginPath();ctx.arc(p.x,p.y,Math.max(6,p.diam*.9),0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.fillText(p.id+(p.observed?'':'?'),p.x+7,p.y+19)}
+ }
+ ctx.restore();
+}
+function renderMap(){
+ const c=$('mapView'),g=c.getContext('2d'),w=c.width,h=c.height;g.clearRect(0,0,w,h);g.fillStyle='#0b1219';g.fillRect(0,0,w,h);g.font='12px system-ui';
+ const yaw=Number($('mapYaw').value)*Math.PI/180,pitch=Number($('mapPitch').value)*Math.PI/180;$('mapYawOut').textContent=$('mapYaw').value+'°';$('mapPitchOut').textContent=$('mapPitch').value+'°';
+ if(!savedMap){g.fillStyle='#9daebd';g.fillText('Capture the empty turntable to view its map.',12,28);return}
+ const ps=savedMap.points,extent=Math.max(20,...ps.map(p=>Math.hypot(p.x,p.y,p.z))),scale=Math.min(w,h)*.39/extent;
+ const project=p=>{const x=p.x*Math.cos(yaw)-p.y*Math.sin(yaw),y=p.x*Math.sin(yaw)+p.y*Math.cos(yaw);return [w/2+x*scale,h/2-y*Math.cos(pitch)*scale-p.z*Math.sin(pitch)*scale]};
+ g.strokeStyle='#344656';g.lineWidth=1;for(let i=-2;i<=2;i++){let a=project({x:-extent,y:extent*i/2,z:0}),b=project({x:extent,y:extent*i/2,z:0}),d=project({x:extent*i/2,y:-extent,z:0}),e=project({x:extent*i/2,y:extent,z:0});g.beginPath();g.moveTo(...a);g.lineTo(...b);g.moveTo(...d);g.lineTo(...e);g.stroke()}
+ const states=new Map(mapResult?.state==='tracked'?mapResult.points.map(p=>[p.id,p.observed]):[]);
+ for(const p of ps){const [x,y]=project(p),foot=project({...p,z:0});if(p.z){g.strokeStyle='#63768a';g.beginPath();g.moveTo(...foot);g.lineTo(x,y);g.stroke()}g.fillStyle=states.has(p.id)?states.get(p.id)?'#64edbd':'#ffbf61':p.type==='top'?'#8fc5ff':'#aebdc8';g.beginPath();g.arc(x,y,4,0,Math.PI*2);g.fill();g.fillText(p.id,x+5,y-4)}
+ g.fillStyle='#aebdc8';g.fillText('X/Y table plane · Z height (mm)',8,15);
+}
+function inspectMapPoint(){const p=savedMap?.points.find(p=>p.id===$('mapA').value);$('mapCoordinates').textContent=p?p.id+' · X '+p.x.toFixed(1)+' · Y '+p.y.toFixed(1)+' · Z '+p.z.toFixed(1)+' mm (table frame)':'Choose a mapped landmark to inspect its coordinates.'}
+function mapSelectors(){for(const id of ['mapA','mapB']){const el=$(id);el.textContent='';for(const p of savedMap?.points||[]){const o=document.createElement('option');o.value=p.id;o.textContent=p.id+' · '+p.type;el.appendChild(o)}}if(savedMap?.points.length){$('mapA').value=savedMap.points[0].id;if(savedMap.points.length>1)$('mapB').value=savedMap.points[1].id;}inspectMapPoint();$('mapCompare').disabled=!savedMap;renderMap();mapStatus()}
+function mapReject(code,reason,id){log('OPERATION_RESULT',code,{accepted:false,reason},id);$('mapNotice').textContent=reason}
+function installMapControls(){
+ $('mapTab').onclick=()=>cameraTab('map');$('calSample').onclick=()=>{
+ const id=action('CALIBRATION_SAMPLE'),f=mapLastFrame,d=Number($('calDistance').value),diam=Number($('markerDiameter').value);
+ if(source!=='camera'||!f||performance.now()-f.at>1500||!lensKey())return mapReject('CAL_SAMPLE_REJECTED','Start a live camera and wait for a fresh frame.',id);
+ const near=f.marks.filter(m=>m.age>=3&&Math.hypot(m.x-f.w/2,m.y-f.h/2)<.16*Math.max(f.w,f.h)&&m.outerEdge>=.45);
+ if(near.length!==1)return mapReject('CAL_SAMPLE_REJECTED','Exactly one stable, centered ring required.',id);
+ const s=Map3D.sample(near[0],d,diam,f.w,f.h);if(!s)return mapReject('CAL_SAMPLE_REJECTED','Need a sharp frontal ring at least 10 pixels across; check measured distance and diameter.',id);
+ if(calSamples.length&&(calSamples[0].key!==lensKey()||calSamples[0].diameter!==diam||Math.abs(calSamples[0].aspect-Math.min(f.w,f.h)/Math.max(f.w,f.h))>.035)){calSamples=[];log('STATE','CAL_SAMPLES_RESTARTED',{reason:'lens, frame, or diameter changed'},id)}
+ calSamples.push({...s,key:lensKey(),aspect:Math.min(f.w,f.h)/Math.max(f.w,f.h)});calSamples=calSamples.slice(-8);
+ const fit=Map3D.calibrate(calSamples);if(fit){mapStop('calibration changed');calibration={...fit,key:lensKey(),aspect:Math.min(f.w,f.h)/Math.max(f.w,f.h)};const persisted=saveLocal(calStorage,calibration);log('OPERATION_RESULT','CALIBRATION_SAVED',{count:fit.samples,spreadPct:fit.deviation*100,persisted},id);$('mapNotice').textContent='Calibration accepted. Capture empty map at a measured distance.'}
+ else {log('OPERATION_RESULT','CAL_SAMPLE_CAPTURED',{count:calSamples.length,measuredDistanceMm:d,diameterMm:diam},id);$('mapNotice').textContent=calSamples.length>=3?'Samples do not yet agree or measured distances are too similar. Try another distance or reset.':'Sample captured. Move to a different measured distance.'}mapStatus();
+ };
+ $('calReset').onclick=()=>{const id=action('RESET_SCALE_CALIBRATION');if(!confirm('Reset scale calibration? The saved map stays but may be incompatible.'))return;mapStop('reset calibration');calibration=null;calSamples=[];saveLocal(calStorage,null);log('OPERATION_RESULT','CALIBRATION_RESET',{},id);mapStatus()};
+ $('mapCapture').onclick=()=>{const id=action('CAPTURE_EMPTY_MAP'),f=mapLastFrame;
+ if(source!=='camera'||!f||performance.now()-f.at>1500||focus||!usableCal(f.w,f.h))return mapReject('MAP_CAPTURE_REJECTED','Calibrate first, use full frame and a fresh camera view.',id);
+ if(savedMap&&!confirm('Replace the existing saved turntable map?'))return;
+ const m=Map3D.createMap(f.marks,calibration,f.w,f.h,Number($('mapDistance').value),Number($('mapHeight').value),$('mapMode').value);
+ if(!m)return mapReject('MAP_CAPTURE_REJECTED','Need at least four stable, spread-out, near-circular landmarks with plausible size. Check distance, lighting, view and selected mode.',id);
+ const solution=Map3D.locate(m,f.marks,f.w,f.h);if(solution.state!=='tracked')return mapReject('MAP_CAPTURE_REJECTED','Pattern is ambiguous or cannot be reliably reidentified. Rearrange markers irregularly.',id);
+ savedMap={...m,key:lensKey(),rotation:cameraIdentity?.rotation};mapResult=solution;mapActive=true;mapLastSolve=performance.now();mapLastState='';measurement=null;const persisted=saveLocal(mapStorage,savedMap);
+ $('mapNotice').textContent='Map captured. Verify count and keep the camera fixed.';log('OPERATION_RESULT','EMPTY_MAP_SAVED',{count:m.points.length,flat:m.points.filter(p=>p.type==='flat').length,top:m.points.filter(p=>p.type==='top').length,persisted},id);mapSelectors()
+ };
+ $('mapResume').onclick=()=>{const id=action('RESUME_GLOBAL_MAP');if(!mapLastFrame||!mapCompatible(mapLastFrame.w,mapLastFrame.h))return mapReject('MAP_RESUME_REJECTED','Camera/map geometry mismatch.',id);if(!confirm('Is the phone fixed in the same position, distance and orientation, and is the center of the turntable at the same crosshair?'))return;mapActive=true;mapResult=null;mapLastSolve=0;mapLastState='';log('OPERATION_RESULT','MAP_TRACKING_RESUMED',{},id);mapStatus()};
+ $('mapPause').onclick=()=>{action('PAUSE_GLOBAL_MAP');mapStop('user');renderMap()};
+ $('mapClear').onclick=()=>{const id=action('CLEAR_GLOBAL_MAP');if(!confirm('Delete the saved marker map?'))return;mapStop('clear map');savedMap=null;measurement=null;saveLocal(mapStorage,null);log('OPERATION_RESULT','MAP_CLEARED',{},id);mapSelectors()};
+ $('mapOverlay').onchange=()=>action('MAP_OVERLAY_CHANGED',{visible:$('mapOverlay').checked});
+ for(const id of ['mapYaw','mapPitch']){$(id).oninput=renderMap;$(id).onchange=()=>action('MAP_VIEW_CHANGED',{axis:id,degrees:Number($(id).value)})}
+ for(const id of ['markerDiameter','calDistance','mapDistance','mapHeight','mapMode','mapA','mapB','mapActual'])$(id).onchange=()=>{action('MAP_CONTROL_CHANGED',{control:id,value:$(id).value});if(id==='mapA')inspectMapPoint()};
+ $('mapCompare').onclick=()=>{const id=action('COMPARE_MAP_DISTANCE'),a=savedMap?.points.find(p=>p.id===$('mapA').value),b=savedMap?.points.find(p=>p.id===$('mapB').value),actual=Number($('mapActual').value);if(!a||!b||a===b)return mapReject('MEASUREMENT_REJECTED','Choose two different landmarks.',id);
+ const predicted=Map3D.distance(a,b);measurement={estimatedMm:Math.round(predicted*100)/100,actualMm:actual>0?actual:null,errorMm:actual>0?Math.round((predicted-actual)*100)/100:null};$('mapMeasure').textContent=predicted.toFixed(1)+' mm'+(actual>0?' · error '+(predicted-actual).toFixed(1)+' mm':'');log('OPERATION_RESULT','MAP_DISTANCE_COMPARED',measurement,id)};
+ $('cameraInventory').onclick=()=>{const id=action('CAMERA_INVENTORY');try{AndroidMarker.cameraInventory(id)}catch(e){error('CAMERA_INVENTORY_FAILED',e,id)}};
+ $('stereoTest').onclick=()=>{if(stereoPending)return;const id=action('STEREO_STREAM_TEST');if(!confirm('Stop the current preview and test two rear streams? Restart the normal camera afterward.'))return;stopInternal('stereo test');stereoPending=id;stereoResult=null;$('camera').disabled=true;$('cameraInventoryStatus').textContent='Testing dual camera streams…';mapStatus();try{AndroidMarker.testStereo(id)}catch(e){stereoPending=null;$('camera').disabled=false;error('STEREO_TEST_FAILED',e,id);mapStatus()}};
+ if(calibration)$('markerDiameter').value=calibration.diameter;if(savedMap){$('mapDistance').value=savedMap.distance;$('mapHeight').value=savedMap.height;$('mapMode').value=savedMap.mode}mapSelectors();
+}
+window.nativeInventoryResult=(id,data)=>{cameraInventoryResult=data;$('cameraInventoryStatus').textContent=(data.cameras?.length||0)+' camera entries · '+(data.pairs?.length||0)+' logical rear physical pairs'+(data.error?' · '+data.error:'');log('OPERATION_RESULT','CAMERA_INVENTORY_RESULT',data,id);mapStatus()};
+window.nativeStereoResult=(id,data)=>{if(id!==stereoPending)return;stereoPending=null;stereoResult=data;$('camera').disabled=false;$('cameraInventoryStatus').textContent=data.status+' · '+(data.reason||'')+' · paired frames '+(data.paired||0);log('OPERATION_RESULT','STEREO_STREAM_RESULT',data,id);mapStatus()};
+
+installMapControls();setSettings();syncCameraUI();showEmpty();orientationState=orientationSnapshot();log('STATE','APP_STARTED',{secure:window.isSecureContext,cameraSupported:typeof AndroidMarker!=='undefined',platform:'android',cameraBackend:'Camera2',orientation:orientationState,diagnosticsScope:'version-specific current session'});if(testState?.active){guideVisible=true;refreshGuide()};
 </script>
 </body></html>
