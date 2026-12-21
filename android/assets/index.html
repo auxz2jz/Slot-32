@@ -16,25 +16,54 @@
 
 .focus-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0}.focus-actions button{font-size:12px;min-height:32px;padding:5px 8px}.focus-actions #focusStatus{font-size:11px;color:var(--muted);flex:1;min-width:70px}.focus-box{position:absolute;border:2px solid #77ddff;box-shadow:0 0 0 1500px #04080b72;pointer-events:none;z-index:2;border-radius:2px}.focus-box[hidden]{display:none}.viewer.selecting{touch-action:none;cursor:crosshair}.viewer .overlay-help{z-index:3}.tune-row{min-height:31px}.tune-row input{min-height:30px}
 @media(max-width:800px) and (orientation:portrait){.live .viewer{height:clamp(180px,34vh,315px)}.tunehead{margin-bottom:2px}.focus-actions{margin:2px 0}.tune-row{min-height:31px}}
+
+.tune-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 7px}.tune-tabs button{min-height:35px;font-size:13px;padding:5px 8px}.tune-tabs button[aria-selected=true]{background:#234e42;border-color:var(--green);color:#b7ffdf}.help{color:var(--muted);font-size:11px;line-height:1.35;margin:0 0 6px}.help strong{color:var(--text)}.tune-row output{min-width:0}.tune-row.camera-row{grid-template-columns:106px minmax(54px,1fr) 61px}.camera-state{background:#10191f;border:1px solid #34414b;border-radius:8px;padding:8px;font-size:12px;margin:6px 0}.camera-state strong{display:block;color:var(--green);font-size:12px}.camera-state p{margin:3px 0}.tune-row input:disabled{opacity:.36}.tune-opt input:disabled{opacity:.4}.mode-help{color:var(--blue);font-size:12px;line-height:1.35;margin:5px 0}.tuning [hidden]{display:none!important}.camera-panel select{padding:7px 8px}.camera-panel label{margin-top:5px}.camera-panel .tune-row label{margin:0}.camera-panel .tune-opt label{margin:0}.tune-row .unit{font-size:10px}.tune-row label{color:var(--text)}
+@media(max-width:800px) and (orientation:portrait){.monitor:not(:fullscreen) .tuning{max-height:36vh;overflow:auto;overscroll-behavior:contain}}.tuning .advanced-content{max-height:none;overflow:visible}.monitor:fullscreen .advanced-content{max-height:none}
 </style></head><body>
-<header><div><h1>Marker Tracking Lab</h1><div class="version">Slot-32 · Android v0.1.0 candidate</div></div><div class="status"><span id="lamp" class="lamp"></span><span id="status">Ready</span></div></header>
+<header><div><h1>Marker Tracking Lab</h1><div class="version">Slot-32 · Android v0.1.1 candidate</div></div><div class="status"><span id="lamp" class="lamp"></span><span id="status">Ready</span></div></header>
 <main><section class="left">
 <div class="card live"><div id="monitor" class="monitor"><div class="bar"><strong id="sourceLabel">Live tracking</strong><button id="full" style="min-height:34px;padding:5px 10px;font-size:12px">Fullscreen</button></div><div class="viewer" id="viewer"><canvas id="screen" width="640" height="480" aria-label="Camera or test image with marker overlays"></canvas><div id="focusBox" class="focus-box" hidden></div><span class="overlay-help" id="info">Select a source to begin</span></div>
 <div class="tuning">
-<div class="tunehead"><strong>Live detection tuning</strong><span class="live-indicator">All sliders update live</span></div>
+<div class="tune-tabs" role="tablist" aria-label="Live adjustments"><button id="trackingTab" role="tab" aria-controls="trackingPanel" aria-selected="true">Tracking settings</button><button id="cameraTab" role="tab" aria-controls="cameraPanel" aria-selected="false">Camera &amp; light</button></div>
+<div id="trackingPanel" role="tabpanel" aria-labelledby="trackingTab">
+<div class="tunehead"><strong>Marker detection</strong><span class="live-indicator">Does not change camera exposure</span></div>
 <div class="focus-actions"><button id="selectFocus" disabled>Select target area</button><button id="clearFocus" disabled>Full frame</button><span id="focusStatus">Full frame</span></div>
-<div class="tune-row"><label for="bright">Brightness</label><input id="bright" type="range" min="70" max="245" value="150" aria-label="Center brightness"><output id="brightOut"></output></div>
-<div class="tune-row"><label for="contrast">Ring contrast</label><input id="contrast" type="range" min="15" max="110" value="45" aria-label="Minimum ring contrast"><output id="contrastOut"></output></div>
-<div class="tune-row"><label for="min">Min center size</label><input id="min" type="range" min="3" max="22" value="5" aria-label="Minimum center diameter"><output id="minOut"></output></div>
-<div class="tune-row"><label for="max">Max center size</label><input id="max" type="range" min="25" max="160" value="85" aria-label="Maximum center diameter"><output id="maxOut"></output></div>
-<div class="tune-row"><label for="spacing">Dome span limit</label><input id="spacing" type="range" min="2" max="16" step=".5" value="6" aria-label="Dome span limit in marker diameters"><output id="spacingOut"></output></div>
-<div class="tune-opt"><label for="highlights"><input type="checkbox" id="highlights" checked> Recover bright centers</label><button id="defaults" style="min-height:28px;padding:4px 9px;font-size:11px">Reset settings</button></div>
-<div class="tune-opt"><label for="strictEdge"><input type="checkbox" id="strictEdge"> Require visible outer ring (flat light background)</label></div><details class="advanced" id="advanced"><summary>Target mode, resolution & overlays</summary><div class="advanced-content">
+<div class="tune-row"><label for="bright">Detection threshold</label><input id="bright" type="range" min="70" max="245" value="150" aria-label="Minimum center brightness threshold" aria-describedby="brightHelp"><output id="brightOut"></output></div><p class="help" id="brightHelp">Minimum center brightness (0–255 image values). Lower finds dimmer dots; higher rejects darker objects. Does not brighten or darken the video.</p>
+<div class="tune-row"><label for="contrast">Ring contrast</label><input id="contrast" type="range" min="15" max="110" value="45" aria-label="Minimum ring contrast"><output id="contrastOut"></output></div><p class="help">Required difference between the bright center and black ring. Higher rejects weak rings and lookalikes but may miss real dots in glare.</p>
+<div class="tune-row"><label for="min">Min center size</label><input id="min" type="range" min="3" max="22" value="5" aria-label="Minimum center diameter"><output id="minOut"></output></div><p class="help">Smallest center diameter in analysis pixels. Lower for distant or small dots; higher rejects tiny noise.</p>
+<div class="tune-row"><label for="max">Max center size</label><input id="max" type="range" min="25" max="160" value="85" aria-label="Maximum center diameter"><output id="maxOut"></output></div><p class="help">Largest center diameter in analysis pixels. Raise for close dots; lower rejects large reflections and shapes.</p>
+<div class="tune-row"><label for="spacing">Dome span limit</label><input id="spacing" type="range" min="2" max="16" step=".5" value="6" aria-label="Dome span limit in marker diameters"><output id="spacingOut"></output></div><p class="help">Maximum separation for grouping dots into a possible dome, measured in projected dot diameters. Lower separates nearby domes; higher joins spread-out dots.</p>
+<div class="tune-opt"><label for="highlights"><input type="checkbox" id="highlights" checked> Recover bright centers</label><button id="defaults" style="min-height:28px;padding:4px 9px;font-size:11px">Reset tracking</button></div><p class="help">Recover bright centers tries a second threshold to separate a near-white center from a gray ring. It cannot restore clipped image detail.</p>
+<div class="tune-opt"><label for="strictEdge"><input type="checkbox" id="strictEdge"> Require visible outer ring (flat light background)</label></div><p class="help">Rejects dots without a distinct outer ring edge. Useful on light sticker sheets; leave off for black domes.</p><details class="advanced" id="advanced"><summary>Target mode, resolution & overlays</summary><div class="advanced-content">
 <div class="advanced-grid"><div><label for="mode">Target mode</label><select id="mode"><option value="flat">Flat ring markers</option><option value="dome">Dome targets (3–6 visible)</option><option value="both" selected>Both</option></select></div><div><label for="resolution">Analysis long edge</label><select id="resolution"><option value="480">480 px · fast</option><option value="640" selected>640 px · balanced</option><option value="960">960 px · small dots</option><option value="1280">1280 px · detail</option></select></div></div>
 
 <div class="tune-opt"><label for="ids"><input type="checkbox" id="ids" checked> Marker IDs</label><label for="trails"><input type="checkbox" id="trails" checked> Trails</label></div>
-<p class="markerref">6 mm center / 10 mm outer ring · 35 × 15 mm dome. Increase resolution if a dot is very small.</p></div></details>
-</div></div><div class="bar legend"><span class="green">● Detected marker / ID</span><span class="blue">○ Six-dot candidate (rare full view)</span><span class="orange">◌ Possible dome (3–5 visible)</span></div></div>
+<p class="markerref">6 mm center / 10 mm outer ring · 35 × 15 mm dome. Flat mode disables dome grouping; Dome and Both enable tentative grouping. Higher resolution distinguishes smaller dots but costs speed. IDs identify temporary tracks; trails display recent motion.</p></div></details>
+</div>
+<div id="cameraPanel" class="camera-panel" role="tabpanel" aria-labelledby="cameraTab" hidden>
+<div class="tunehead"><strong>Real camera exposure</strong><span class="live-indicator">Camera2</span></div>
+<p id="camAvailable" class="mode-help">Start camera to check supported controls.</p>
+<label for="exposureMode">Exposure mode</label>
+<select id="exposureMode" disabled><option value="auto">Automatic — camera metering</option><option value="marker">Automatic — marker assist</option><option value="manual">Manual — ISO &amp; shutter</option></select>
+<p class="help" id="modeHelp">Automatic uses the camera's light meter. Marker assist adjusts EV using detected bright centers. Manual fixes ISO and shutter.</p>
+<div id="autoFields">
+<div class="tune-row camera-row"><label for="ev">Exposure compensation</label><input type="range" id="ev" min="0" max="0" value="0" disabled><output id="evOut">0 EV</output></div>
+<p class="help">Negative EV darkens the actual video; positive EV brightens it. −1 EV aims for half the exposure. Marker assist moves this control automatically.</p>
+<div class="tune-opt"><label><input type="checkbox" id="aeLock" disabled> Lock automatic exposure</label></div>
+<p class="help">Holds the camera's automatic exposure so it does not change while you move. Unlock before changing lighting. Not used in marker assist or manual mode.</p>
+</div>
+<div id="manualFields" hidden>
+<div class="tune-row camera-row"><label for="iso">ISO sensitivity</label><input type="range" id="iso" min="0" max="100" value="0" disabled><output id="isoOut">—</output></div>
+<p class="help">Lower ISO reduces brightness and noise. Raise only if the video becomes too dark.</p>
+<div class="tune-row camera-row"><label for="shutter">Shutter time</label><input type="range" id="shutter" min="0" max="100" value="0" disabled><output id="shutterOut">—</output></div>
+<p class="help">Shorter exposure darkens bright dots and reduces motion blur. Longer exposure captures more light but may blur and reduce frame rate.</p>
+</div>
+<div class="focus-actions"><button id="camTorch" disabled>Turn light on</button><button id="resetCamera" disabled>Reset camera</button></div>
+<div class="tune-row camera-row"><label for="torchLevel">Flashlight strength</label><input type="range" id="torchLevel" min="1" max="1" value="1" disabled><output id="torchLevelOut">—</output></div>
+<p class="help" id="torchHelp">Controls actual LED intensity when the camera hardware supports it. Lower the level to reduce reflections; turn on the light to see the effect.</p>
+<div class="camera-state" aria-live="off"><strong>Actual camera reading</strong><p id="cameraReadout">Waiting for camera.</p><p id="exposureStatus">No camera active.</p><p id="clippingReadout">Clipping: —</p></div>
+<p class="help">Near-white pixels are a warning, not proof of sensor clipping. Start with a low light level or −1 to −2 EV; keep the black outer ring clearly visible.</p>
+</div></div></div><div class="bar legend"><span class="green">● Detected marker / ID</span><span class="blue">○ Six-dot candidate (rare full view)</span><span class="orange">◌ Possible dome (3–5 visible)</span></div></div>
 <div id="error" role="alert" hidden></div>
 <div class="controls"><button class="primary" id="camera">Start camera</button><button id="demo">Demo</button><button id="torch" disabled>Light unavailable</button><button id="open">Open photo/video</button><button id="stop" disabled>Stop</button><input type="file" id="file" accept="image/*,video/*" hidden></div>
 <div class="metrics"><div class="metric"><strong id="dots">0</strong><span>Visible dots</span></div><div class="metric"><strong id="tracked">0</strong><span>Stable IDs</span></div><div class="metric"><strong id="groups">0</strong><span id="domeCounts">Dome candidates</span></div><div class="metric"><strong id="fps">—</strong><span>Analysis FPS</span></div><div class="metric"><strong id="latency">—</strong><span>Processing ms</span></div><div class="metric"><strong id="retention">—</strong><span>ID retention</span></div><div class="metric"><strong id="res">—</strong><span>Analysis long edge</span></div><div class="metric"><strong id="quality">—</strong><span>Mean contrast</span></div></div>
@@ -191,12 +220,39 @@ const Engine=(()=>{
  return {detect,Tracker,clusters};
 })();
 </script>
+<script id="exposure-assist">
+const ExposureAssist=(()=>{
+ const clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
+ const fromLog=(v,lo,hi)=>lo===hi?lo:Math.exp(Math.log(lo)+(Math.log(hi)-Math.log(lo))*clamp(v,0,100)/100);
+ const toLog=(v,lo,hi)=>lo===hi?0:clamp(100*(Math.log(clamp(v,lo,hi))-Math.log(lo))/(Math.log(hi)-Math.log(lo)),0,100);
+ function metrics(p,w,h,marks){
+  let n=0,clip=0;for(let y=0;y<h;y+=4)for(let x=0;x<w;x+=4){const i=(y*w+x)*4;const l=(77*p[i]+150*p[i+1]+29*p[i+2])>>8;n++;if(l>=250)clip++}
+  let samples=0,bright=0,centerClip=0;
+  for(const m of marks){if(!Number.isFinite(m.centerBrightness))continue;bright+=m.centerBrightness;samples++;if(m.centerBrightness>=245)centerClip++}
+  return {regionNearWhitePct:n?Math.round(1000*clip/n)/10:0,markerMean:samples?Math.round(bright/samples):null,nearWhiteCentersPct:samples?Math.round(100*centerClip/samples):null,markerSamples:samples};
+ }
+ function decision(ev,caps,m,focused){
+  if(!caps.compensation||!m)return {next:ev,reason:'unsupported'};
+  // Avoid treating a white background as a marker; only use area fallback inside a selected region.
+  let delta=0,reason='hold';
+  if(m.markerSamples>0){
+   if(m.markerMean>=239||m.nearWhiteCentersPct>=35){delta=-1;reason='bright marker centers'}
+   else if(m.markerMean<185&&m.regionNearWhitePct<1){delta=1;reason='dim marker centers'}
+  }else if(focused&&m.regionNearWhitePct>=2){delta=-1;reason='near-white pixels in selected area'}
+  const lo=Math.max(caps.evMin,Math.ceil(-2.5/caps.evStep)),hi=Math.min(caps.evMax,Math.floor(1/caps.evStep));
+  const next=delta?clamp(ev+delta,lo,hi):ev;
+  return {next,reason:next===ev&&delta?'limit reached':reason};
+ }
+ return {fromLog,toLog,metrics,decision};
+})();
+</script>
 <script id="app">
 'use strict';
-const $=id=>document.getElementById(id), V='0.1.0', traceKey='markerlab.android.trace.'+V,testKey='markerlab.android.test.v010';
+const $=id=>document.getElementById(id), V='0.1.1', traceKey='markerlab.android.trace.'+V,testKey='markerlab.android.test.v011';
 const makeSession=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36);let session=makeSession(),epoch=performance.now();
 let seq=0,events=[],previous=[],testState=null,source='none',sourceOp=null,stream=null,media=null,url=null,raf=0,runToken=0,starting=false,guideVisible=false,frames=0,lastFrame=0,lastSample=0,lastVideoTime=-1,frameTimes=[],latest=null,lastSourceResult=null,lastReportSize=0,watchdogReported=false,analysisDims=null,orientationHintUntil=0,lastRotationAttempt=0,orientationTimer=0,orientationState=null,focus=null,focusDraft=null,focusStart=null,focusSelecting=false;
-let nativeSequence=-1,nativeFetchStart=0,nativeTorch=false,nativeTorchSupported=false,nativeTorchOp=null,nativeExports=new Map(),nativeTorchChecks=new Set();
+let nativeSequence=-1,nativeFetchStart=0,nativeTorch=false,nativeTorchSupported=false,nativeExports=new Map(),nativeTorchChecks=new Set();
+let cameraCaps=null,cameraConfig=null,cameraDesired=null,cameraTelemetry=null,cameraInFlight=null,cameraQueued=null,cameraDebounce=0,requestTimeout=0,exposureMetrics=null,lastExposureMeasure=0,lastAssistRequest=0,assistStatus='',assistPaused=false,testedModes=new Set(),testedEv=false;
 const screen=$('screen'),ctx=screen.getContext('2d'),work=document.createElement('canvas'),wc=work.getContext('2d',{willReadFrequently:true}),tracker=new Engine.Tracker();
 const defaults={mode:'both',resolution:640,bright:150,contrast:45,min:5,max:85,spacing:6,ids:true,trails:true,highlights:true,strictEdge:false};
 const settings=()=>Object.fromEntries(Object.keys(defaults).map(k=>[k,typeof defaults[k]==='boolean'?$(k).checked:typeof defaults[k]==='number'?Number($(k).value):$(k).value]));
@@ -245,17 +301,100 @@ preview.addEventListener('pointerup',e=>{if(!focusSelecting||!focusStart)return;
 });
 preview.addEventListener('pointercancel',()=>{focusStart=null;focusDraft=null;focusSelecting=false;syncFocus();log('STATE','FOCUS_SELECTION_CANCELED',{reason:'pointer cancellation'})});
 window.addEventListener('resize',drawFocusBox);
-function stopInternal(reason='stop'){if(source==='camera')AndroidMarker.stopCamera(runToken);nativeSequence=-1;nativeTorch=false;nativeTorchSupported=false;nativeTorchOp=null;nativeTorchChecks.clear();runToken++;starting=false;cancelAnimationFrame(raf);raf=0;const prior=source;if(latest)lastSourceResult={...latest};$('torch').disabled=true;$('torch').textContent='Light unavailable';if(media&&media.tagName==='VIDEO'){media.pause();media.srcObject=null;media.removeAttribute('src');media.load()}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}if(url){URL.revokeObjectURL(url);url=null}media=null;source='none';clearFocus('source stopped',false);tracker.reset();frames=0;frameTimes=[];latest=null;lastVideoTime=-1;analysisDims=null;orientationHintUntil=0;lastRotationAttempt=0;setStatus('Ready');$('stop').disabled=true;$('camera').disabled=false;$('sourceLabel').textContent='Live tracking';$('info').textContent='Select a source to begin';showEmpty();updateMetrics(null);if(prior!=='none')log('OPERATION_RESULT','SOURCE_STOPPED',{prior,reason});}
+function stopInternal(reason='stop'){if(source==='camera')AndroidMarker.stopCamera(runToken);nativeSequence=-1;nativeTorch=false;nativeTorchSupported=false;nativeTorchChecks.clear();resetNativeCamera();runToken++;starting=false;cancelAnimationFrame(raf);raf=0;const prior=source;if(latest)lastSourceResult={...latest};$('torch').disabled=true;$('torch').textContent='Light unavailable';if(media&&media.tagName==='VIDEO'){media.pause();media.srcObject=null;media.removeAttribute('src');media.load()}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}if(url){URL.revokeObjectURL(url);url=null}media=null;source='none';clearFocus('source stopped',false);tracker.reset();frames=0;frameTimes=[];latest=null;lastVideoTime=-1;analysisDims=null;orientationHintUntil=0;lastRotationAttempt=0;setStatus('Ready');$('stop').disabled=true;$('camera').disabled=false;$('sourceLabel').textContent='Live tracking';$('info').textContent='Select a source to begin';showEmpty();updateMetrics(null);if(prior!=='none')log('OPERATION_RESULT','SOURCE_STOPPED',{prior,reason});}
 function begin(kind,id){stopInternal('switch source');sourceOp=id;source=kind;starting=true;lastFrame=performance.now();lastSample=0;watchdogReported=false;$('error').hidden=true;$('stop').disabled=false;$('camera').disabled=kind==='camera';setStatus('Starting…');log('OPERATION_START','SOURCE_START',{kind},id);return runToken}
 function activate(kind,token,meta){if(token!==runToken)return false;starting=false;source=kind;syncFocus();setStatus(kind==='photo'?'Photo loaded':kind==='demo'?'Demo running':'Tracking',true);$('sourceLabel').textContent=kind==='camera'?'Rear / active camera':kind==='demo'?'Synthetic marker scene':kind==='photo'?'Photo analysis':'Video analysis';$('info').textContent='Live overlay · image coordinates';log('STATE','SOURCE_ACTIVE',{kind,...meta});if(kind==='camera')nativeTick();else tick();return true}
 function startCamera(){const id=action('START_CAMERA'),token=begin('camera',id);nativeSequence=-1;try{AndroidMarker.startCamera(token)}catch(e){error('NATIVE_START_FAILED',e,id);stopInternal('native start failed')}}
-function toggleTorch(){const id=action('TOGGLE_TORCH');if(!nativeTorchSupported||source!=='camera'||starting){log('ERROR','TORCH_UNSUPPORTED',{},id);return}const requested=!nativeTorch;nativeTorchOp=id;$('torch').disabled=true;log('OPERATION_START','TORCH_REQUEST',{requested,backend:'Camera2'},id);try{AndroidMarker.torch(runToken,requested)}catch(e){error('TORCH_FAILED',e,id);$('torch').disabled=false}}
+function cameraTab(open){$('trackingTab').setAttribute('aria-selected',String(!open));$('cameraTab').setAttribute('aria-selected',String(open));$('trackingPanel').hidden=open;$('cameraPanel').hidden=!open;action('OPEN_TUNING_TAB',{tab:open?'camera':'tracking'})}
+function resetNativeCamera(){
+ clearTimeout(cameraDebounce);clearTimeout(requestTimeout);cameraCaps=null;cameraConfig=null;cameraDesired=null;cameraTelemetry=null;cameraInFlight=null;cameraQueued=null;exposureMetrics=null;lastExposureMeasure=0;lastAssistRequest=0;assistStatus='';assistPaused=false;testedModes.clear();testedEv=false;syncCameraUI();
+}
+function formatEV(v){return (v>0?'+':'')+Number(v.toFixed(2))+' EV'}
+function cameraControlsActive(){return !!cameraCaps&&!!cameraDesired&&source==='camera'&&!starting}
+function syncCameraUI(){
+ const c=cameraCaps,d=cameraDesired,active=cameraControlsActive(),mode=d?.mode||'auto';
+ $('camAvailable').textContent=active?(c.manual?'Manual sensor control supported.':'Manual ISO/shutter unavailable on this camera.'):'Start camera to check supported controls.';
+ $('exposureMode').disabled=!active;$('exposureMode').value=mode;
+ $('exposureMode').querySelector('[value=manual]').disabled=!c?.manual;
+ $('exposureMode').querySelector('[value=marker]').disabled=!c?.compensation;
+ $('autoFields').hidden=mode==='manual';$('manualFields').hidden=mode!=='manual';
+ $('modeHelp').textContent=mode==='manual'?'Fix ISO and shutter yourself. The camera does not automatically correct exposure.':mode==='marker'?'Marker assist slowly adjusts EV from detected center brightness. Select a tight target area if markers are missed. Lower the detection threshold if exposure darkening causes dots to disappear.':'The camera sets exposure automatically. Use EV to bias it darker or brighter.';
+ $('ev').disabled=!active||!c?.compensation||mode!=='auto';$('aeLock').disabled=!active||!c?.lock||mode!=='auto';
+ $('iso').disabled=!active||!c?.manual||mode!=='manual';$('shutter').disabled=$('iso').disabled;
+ $('torchLevel').disabled=!active||!c?.torch||c.torchMax<=1;
+ $('camTorch').disabled=!active||!c?.torch||!!cameraInFlight;$('torch').disabled=$('camTorch').disabled;
+ $('resetCamera').disabled=!active;
+ $('camTorch').textContent=d?.torch?'Turn light off':'Turn light on';$('torch').textContent=!c?.torch?'Light unavailable':d?.torch?'Light on':'Light off';
+ if(c&&d){
+  $('ev').min=c.evMin;$('ev').max=c.evMax;$('ev').value=d.evSteps;$('evOut').textContent=formatEV(d.evSteps*c.evStep);
+  $('aeLock').checked=d.locked;
+  $('iso').value=ExposureAssist.toLog(d.iso,c.isoMin,c.isoMax);$('isoOut').textContent=String(d.iso);
+  $('shutter').value=ExposureAssist.toLog(d.shutterMs,c.shutterMinMs,c.shutterMaxMs);$('shutterOut').textContent=d.shutterMs.toFixed(d.shutterMs<1?2:1)+' ms';
+  $('torchLevel').max=c.torchMax;$('torchLevel').value=d.torchLevel;$('torchLevelOut').textContent=c.torch?d.torchLevel+'/'+c.torchMax:'N/A';
+  $('torchHelp').textContent=c.torchMax>1?'Real LED intensity. Lower to reduce reflections. Activate the flashlight to see the effect.':'This active camera does not report adjustable torch intensity. Use exposure or external lighting instead.';
+ }else{$('evOut').textContent='—';$('isoOut').textContent='—';$('shutterOut').textContent='—';$('torchLevelOut').textContent='—';$('aeLock').checked=false;$('torchHelp').textContent='Start camera to check adjustable LED intensity.';}
+ updateCameraReadout();
+}
+function updateCameraReadout(){
+ const t=cameraTelemetry,m=exposureMetrics;
+ $('cameraReadout').textContent=t?('ISO '+(t.iso??'—')+' · Shutter '+(t.exposureNs==null?'—':(t.exposureNs/1000000).toFixed(2)+' ms')+' · EV '+(t.evSteps==null||!cameraCaps?'—':formatEV(t.evSteps*cameraCaps.evStep))+' · LED '+(t.flashMode===2?'on':t.flashMode===0?'off':'unknown')+(t.flashStrength==null?'':' ('+t.flashStrength+')')):'Waiting for camera metadata.';
+ $('exposureStatus').textContent=!cameraCaps?'No camera active.':cameraInFlight?'Applying camera request…':cameraDesired?.mode==='marker'?'Marker assist: '+(assistStatus||'observing targets'):'Mode: '+(cameraDesired?.mode==='manual'?'manual':'automatic')+(t?.aeLock?' · exposure locked':'');
+ $('clippingReadout').textContent=m?'Near-white area '+m.regionNearWhitePct.toFixed(1)+'% · marker centers '+(m.markerSamples?m.nearWhiteCentersPct+'% near-white (mean '+m.markerMean+'/255)':'not detected'):'Near-white pixels: —';
+}
+function enqueueCamera(reason,immediate=false){
+ if(!cameraControlsActive())return;
+ clearTimeout(cameraDebounce);
+ if(immediate){cameraQueued={reason,config:{...cameraDesired}};sendCamera()}else cameraDebounce=setTimeout(()=>{cameraQueued={reason,config:{...cameraDesired}};sendCamera()},120);
+}
+function sendCamera(){
+ if(!cameraControlsActive()||cameraInFlight||!cameraQueued)return;
+ const q=cameraQueued;cameraQueued=null;const d=q.config;
+ const id=q.reason==='marker assist'?'auto-'+(++action.n):action('CHANGE_CAMERA_CONTROL',{reason:q.reason,requested:d});
+ log('OPERATION_START','CAMERA_CONTROL_REQUEST',{reason:q.reason,requested:d},id);cameraInFlight={id,reason:q.reason,config:d};
+ syncCameraUI();
+ try{AndroidMarker.configureCamera(runToken,id,d.mode,d.evSteps,d.locked,d.iso,d.shutterMs,d.torchLevel,d.torch);requestTimeout=setTimeout(()=>{if(cameraInFlight?.id===id){log('ERROR','CAMERA_CONTROL_TIMEOUT',{reason:q.reason},id);cameraInFlight=null;cameraQueued=null;cameraDesired={...cameraConfig};assistPaused=true;assistStatus='timed out — reset camera or change mode';syncCameraUI();}},2500)}catch(e){clearTimeout(requestTimeout);cameraInFlight=null;cameraDesired={...cameraConfig};error('CAMERA_CONTROL_FAILED',e,id);syncCameraUI()}
+}
+function changeExposureMode(mode){
+ if(!cameraControlsActive())return;
+ const d=cameraDesired,c=cameraCaps;
+ if(mode==='manual'&&c.manual){d.iso=Math.max(c.isoMin,Math.min(c.isoMax,cameraTelemetry?.iso??d.iso));d.shutterMs=Math.max(c.shutterMinMs,Math.min(c.shutterMaxMs,(cameraTelemetry?.exposureNs??d.shutterMs*1000000)/1000000))}
+ d.mode=mode;assistPaused=false;if(mode!=='auto')d.locked=false;lastAssistRequest=performance.now();assistStatus='observing targets';syncCameraUI();enqueueCamera('exposure mode',true);
+}
+function toggleTorch(){if(!cameraControlsActive()||!cameraCaps.torch||cameraInFlight)return;cameraDesired.torch=!cameraDesired.torch;syncCameraUI();enqueueCamera('flashlight toggle',true)}
+function sampleExposure(p,w,h,marks,now){
+ if(source!=='camera'||now-lastExposureMeasure<450)return;
+ lastExposureMeasure=now;exposureMetrics=ExposureAssist.metrics(p,w,h,marks);updateCameraReadout();
+ if(cameraDesired?.mode!=='marker'||assistPaused||cameraInFlight||cameraQueued||!cameraCaps?.compensation||!cameraTelemetry||now-lastAssistRequest<1300)return;
+ // Let AE settle (2=converged, 3=locked; null on some hardware). Don't adjust during searching.
+ if(cameraTelemetry.aeState===1||cameraTelemetry.aeState===5){assistStatus='waiting for metering';updateCameraReadout();return}
+ const r=ExposureAssist.decision(cameraDesired.evSteps,cameraCaps,exposureMetrics,!!focus);
+ assistStatus=r.reason;lastAssistRequest=now;
+ if(r.next!==cameraDesired.evSteps){cameraDesired.evSteps=r.next;syncCameraUI();log('STATE','MARKER_EXPOSURE_DECISION',{reason:r.reason,evSteps:r.next,metrics:exposureMetrics});enqueueCamera('marker assist',true)}else updateCameraReadout();
+}
 window.nativeCameraEvent=(type,token,data)=>{
  if(token!==runToken||source!=='camera')return;
- if(type==='ready'){media=document.createElement('canvas');nativeTorchSupported=!!data.torchSupported;$('torch').disabled=!nativeTorchSupported;$('torch').textContent=nativeTorchSupported?'Light off':'Light unavailable';activate('camera',token,data)}
- else if(type==='error'){error(data.code||'NATIVE_CAMERA_FAILED',Error(data.detail||data.code));stopInternal('native camera failed')}
- else if(type==='torchResult'){nativeTorch=!!data.requested;$('torch').textContent=nativeTorch?'Light on':'Light off';$('torch').disabled=false;log('OPERATION_RESULT','NATIVE_TORCH_RESULT',data,nativeTorchOp);if(data.reportedMode!==null)nativeTorchChecks.add(nativeTorch);nativeTorchOp=null;refreshGuide()}
- else if(type==='torchError'){$('torch').disabled=false;error('NATIVE_TORCH_FAILED',Error(data.code||'Torch error'),nativeTorchOp);nativeTorchOp=null;}
+ if(type==='ready'){
+  media=document.createElement('canvas');nativeTorchSupported=!!data.torchSupported;cameraCaps=data.cameraCapabilities;cameraConfig=data.cameraConfig;cameraDesired={...cameraConfig};activate('camera',token,data);syncCameraUI()
+ }else if(type==='error'){error(data.code||'NATIVE_CAMERA_FAILED',Error(data.detail||data.code));stopInternal('native camera failed')}
+ else if(type==='controlApplied'){
+  const op=cameraInFlight?.id===data.id?cameraInFlight:null;
+  if(op){clearTimeout(requestTimeout);cameraInFlight=null;}
+  cameraConfig=data.config;nativeTorch=!!data.config.torch;
+  if(!cameraQueued&&op&&JSON.stringify(cameraDesired)===JSON.stringify(op.config))cameraDesired={...data.config};
+  log('OPERATION_RESULT','CAMERA_CONTROL_ACCEPTED',{config:data.config,requiresCaptureResult:true},data.id);syncCameraUI();sendCamera();
+ }else if(type==='controlError'){
+  if(cameraInFlight?.id===data.id){clearTimeout(requestTimeout);clearTimeout(cameraDebounce);cameraInFlight=null;cameraQueued=null;cameraDesired={...(data.config||cameraConfig)}}
+  if(cameraDesired?.mode==='marker'){assistPaused=true;assistStatus='request rejected — select another mode or reset camera'}
+  error('CAMERA_CONTROL_REJECTED',Error(data.code+(data.detail?' · '+data.detail:'')),data.id);syncCameraUI();
+ }else if(type==='cameraTelemetry'){
+  const prev=cameraTelemetry;cameraTelemetry=data;
+  if(data.flashMode===2||data.flashMode===0){if(data.config.torch===(data.flashMode===2)){if(data.id!=='initial'&&prev?.flashMode!==data.flashMode)nativeTorchChecks.add(data.config.torch);if(data.first&&(!prev||prev.flashMode!==data.flashMode))log('OPERATION_RESULT','NATIVE_TORCH_RESULT',{requested:data.config.torch,reportedMode:data.flashMode,flashState:data.flashState,flashStrength:data.flashStrength,requiresVisualConfirmation:true},data.id)}}
+  if(data.aeMode===0&&data.config.mode==='manual'&&data.iso!=null&&data.exposureNs!=null)testedModes.add('manual');
+  if(data.aeMode===1&&data.config.mode!=='manual')testedModes.add(data.config.mode);
+  if(data.evSteps!=null&&prev?.evSteps!=null&&data.evSteps!==prev.evSteps)testedEv=true;
+  if(data.first)log('OPERATION_RESULT','CAMERA_CAPTURE_RESULT',data,data.id);
+  updateCameraReadout();refreshGuide();
+ }else if(type==='controlCaptureFailed'){log('ERROR','CAMERA_CONTROL_CAPTURE_FAILED',{reason:data.reason},data.id);$('exposureStatus').textContent='Capture request failed; reset camera.'}
 };
 window.nativePaused=()=>{if(source==='camera'){log('STATE','ACTIVITY_PAUSED',{torchWasRequested:nativeTorch});stopInternal('activity paused')}};
 window.nativeOrientation=angle=>{log('STATE','NATIVE_DISPLAY_ROTATION',{degrees:angle});scheduleOrientation('Android display rotation')};
@@ -284,9 +423,9 @@ function tick(){if(source==='none'||starting)return;const s=settings(),now=sourc
  const iw=source==='demo'?640:(media.videoWidth||media.naturalWidth||media.width),ih=source==='demo'?480:(media.videoHeight||media.naturalHeight||media.height);if(!iw||!ih)throw Error('Source dimensions unavailable');
  const scale=source==='demo'?s.resolution/Math.max(iw,ih):Math.min(1,s.resolution/Math.max(iw,ih)),w=Math.max(1,Math.round(iw*scale)),h=Math.max(1,Math.round(ih*scale));const oldDims=analysisDims,newDims={w,h},dimensionsChanged=!oldDims||oldDims.w!==w||oldDims.h!==h;analysisDims=newDims;if(oldDims&&dimensionsChanged&&Math.abs(oldDims.w/oldDims.h-w/h)>.04&&(focus||focusSelecting))clearFocus('orientation changed',false);if(work.width!==w||work.height!==h){work.width=w;work.height=h;screen.width=w;screen.height=h}if(dimensionsChanged)log('STATE','ANALYSIS_DIMENSIONS',{w,h,previous:oldDims,orientation:orientationSnapshot()});
  if(source==='demo')demoImage(w,h);else wc.drawImage(media,0,0,w,h);
- const started=performance.now(),region=regionFor(w,h),pixels=wc.getImageData(region.x,region.y,region.w,region.h).data,readDone=performance.now(),d=Engine.detect(pixels,region.w,region.h,s);for(const m of d.marks){m.x+=region.x;m.y+=region.y}const detectDone=performance.now();let rotation={kind:'none'};if(oldDims&&source!=='photo'&&(dimensionsChanged||source==='camera'&&now-lastRotationAttempt>=120)){lastRotationAttempt=now;rotation=tracker.reorient(d.marks,oldDims,newDims,now<orientationHintUntil);if(rotation.kind==='rotated'||rotation.kind==='scaled'||rotation.kind==='reacquire'){log('STATE','TRACK_ORIENTATION_RECOVERY',rotation);if(rotation.kind==='rotated'||rotation.kind==='reacquire')orientationHintUntil=0;}}const result=source==='photo'?{visible:d.marks.map((m,i)=>({...m,id:i+1,age:1,trail:[]})),retention:null}:tracker.update(d.marks),groups=s.mode==='flat'?[]:Engine.clusters(result.visible,s.spacing);
+ const started=performance.now(),region=regionFor(w,h),pixels=wc.getImageData(region.x,region.y,region.w,region.h).data,readDone=performance.now(),d=Engine.detect(pixels,region.w,region.h,s);sampleExposure(pixels,region.w,region.h,d.marks,performance.now());for(const m of d.marks){m.x+=region.x;m.y+=region.y}const detectDone=performance.now();let rotation={kind:'none'};if(oldDims&&source!=='photo'&&(dimensionsChanged||source==='camera'&&now-lastRotationAttempt>=120)){lastRotationAttempt=now;rotation=tracker.reorient(d.marks,oldDims,newDims,now<orientationHintUntil);if(rotation.kind==='rotated'||rotation.kind==='scaled'||rotation.kind==='reacquire'){log('STATE','TRACK_ORIENTATION_RECOVERY',rotation);if(rotation.kind==='rotated'||rotation.kind==='reacquire')orientationHintUntil=0;}}const result=source==='photo'?{visible:d.marks.map((m,i)=>({...m,id:i+1,age:1,trail:[]})),retention:null}:tracker.update(d.marks),groups=s.mode==='flat'?[]:Engine.clusters(result.visible,s.spacing);
  ctx.drawImage(work,0,0);overlay(result.visible,groups,s,w);drawFocusBox();
- const done=performance.now();frames++;lastFrame=done;if(watchdogReported){log('STATE','FRAME_FLOW_RESTORED');setStatus(source==='demo'?'Demo running':'Tracking',true)}watchdogReported=false;frameTimes.push(done);while(frameTimes.length>1&&done-frameTimes[0]>2000)frameTimes.shift();latest={kind:source,count:d.marks.length,stable:result.visible.filter(t=>t.age>=4).length,groups:groups.length,fullGroups:groups.filter(g=>g.complete).length,partial:groups.filter(g=>!g.complete).length,groupDotCounts:groups.map(g=>g.dots.length),focusAreaPercent:focusArea(focus),edgeFiltered:d.edgeFiltered,outerEdgeConfirmed:d.marks.filter(m=>m.outerEdge>=.5).length,fps:source==='photo'||frameTimes.length<2?null:(frameTimes.length-1)*1000/(done-frameTimes[0]),ms:done-now,captureMs:started-now,readMs:readDone-started,detectMs:detectDone-readDone,overlayMs:done-detectDone,retention:result.retention,w,h,contrast:d.marks.length?Math.round(d.marks.reduce((a,m)=>a+m.contrast,0)/d.marks.length):null,rejected:d.rej,highlightRecovered:d.highlightRecovered,highlightRejected:d.highlightRejected,frames,appliedSettings:s,nativeCamera:source==='camera'?{backend:'Camera2',frameSequence:nativeSequence,torchRequested:nativeTorch,torchSupported:nativeTorchSupported}:null,orientation:orientationSnapshot(),rotation};
+ const done=performance.now();frames++;lastFrame=done;if(watchdogReported){log('STATE','FRAME_FLOW_RESTORED');setStatus(source==='demo'?'Demo running':'Tracking',true)}watchdogReported=false;frameTimes.push(done);while(frameTimes.length>1&&done-frameTimes[0]>2000)frameTimes.shift();latest={kind:source,count:d.marks.length,stable:result.visible.filter(t=>t.age>=4).length,groups:groups.length,fullGroups:groups.filter(g=>g.complete).length,partial:groups.filter(g=>!g.complete).length,groupDotCounts:groups.map(g=>g.dots.length),focusAreaPercent:focusArea(focus),edgeFiltered:d.edgeFiltered,outerEdgeConfirmed:d.marks.filter(m=>m.outerEdge>=.5).length,fps:source==='photo'||frameTimes.length<2?null:(frameTimes.length-1)*1000/(done-frameTimes[0]),ms:done-now,captureMs:started-now,readMs:readDone-started,detectMs:detectDone-readDone,overlayMs:done-detectDone,retention:result.retention,w,h,contrast:d.marks.length?Math.round(d.marks.reduce((a,m)=>a+m.contrast,0)/d.marks.length):null,rejected:d.rej,highlightRecovered:d.highlightRecovered,highlightRejected:d.highlightRejected,frames,appliedSettings:s,nativeCamera:source==='camera'?{backend:'Camera2',frameSequence:nativeSequence,torchRequested:nativeTorch,torchSupported:nativeTorchSupported,requestedControls:cameraConfig,reported:cameraTelemetry,exposureMetrics}:null,orientation:orientationSnapshot(),rotation};
  updateMetrics(latest);if(frames===1)log('OPERATION_RESULT','FIRST_FRAME_PROCESSED',{...latest});if(done-lastSample>2000){lastSample=done;log('PROGRESS','TRACKING_SAMPLE',latest)}refreshGuide();
  if(source!=='photo')raf=requestAnimationFrame(source==='camera'?nativeTick:tick);
  }catch(e){error('ANALYSIS_FAILED',e);stopInternal('analysis failed')}}
@@ -295,15 +434,16 @@ const stepDefs=[
  {title:'Synthetic demo',instruction:'Tap Demo. Watch the five flat rings and six dots on the dome move for at least a few seconds.',expect:'11 detections, stable tracked IDs and a six-dot synthetic candidate.',check:()=>source==='demo'&&latest?.count===11&&latest?.stable===11&&latest?.fullGroups===1&&frames>=12},
  {title:'Rear camera',instruction:'Tap Start camera, grant camera permission and aim at your physical targets.',expect:'Camera frames advance; the preview is visible.',check:()=>source==='camera'&&frames>=10},
  {title:'Native flashlight',instruction:'While the live camera runs, tap Light off/on twice. Confirm that the physical LED switches on and back off while the markers remain visible.',expect:'Camera2 returns flash-mode results for both on and off; visual confirmation is required.',check:()=>source==='camera'&&nativeTorchChecks.has(true)&&nativeTorchChecks.has(false)},
+ {title:'Automatic and manual exposure',instruction:'Open Camera & light. In automatic mode, lower EV if supported; select marker assist and watch it adjust around a marker; if ISO/shutter is supported, select manual and shorten shutter. Confirm actual image changes and camera readings. Unsupported controls should be disabled.',expect:'Capture metadata confirms applicable automatic/manual settings; user verifies brightness and tracking.',check:()=>source==='camera'&&(testedModes.has('auto')||testedModes.has('marker'))&&(!cameraCaps?.compensation||testedEv||testedModes.has('marker'))&&(!cameraCaps?.manual||testedModes.has('manual'))},
  {title:'Flat target tracking',instruction:'Select Flat ring markers. Aim at several real ring dots, move the phone slowly, and turn it sideways and back. Confirm IDs follow the dots where their identity is clear and detection resumes if the view changes.',expect:'At least one stable marker and visual confirmation of tracking in portrait and landscape. Ambiguous views may reacquire.',check:()=>source==='camera'&&settings().mode==='flat'&&latest?.stable>=1&&frames>=10},
  {title:'Six-dot dome',instruction:'Select Dome targets (3–6 visible). Aim at one hemisphere, use Select target area to drag a box around it, rotate slowly and adjust Dome span limit if needed. Check that the outline follows the set.',expect:'A plausible dome candidate with three or more visible dots, plus visual confirmation. It is not a calibrated identity match.',check:()=>source==='camera'&&settings().mode==='dome'&&latest?.groups>=1},
- {title:'Settings and reset',instruction:'Adjust all five sliders, try higher resolution, toggle IDs/trails and optional visible outer ring for the flat sheet, then tap Reset IDs. Check that overlays respond.',expect:'A fresh frame with detections after reset and a logged settings change.',check:()=>!!latest&&latest.count>0&&events.some(e=>e.event==='SETTING_CHANGED'&&e.testStepId===5)&&events.some(e=>e.event==='IDS_RESET'&&e.testStepId===5)},
+ {title:'Settings and reset',instruction:'Adjust all five sliders, try higher resolution, toggle IDs/trails and optional visible outer ring for the flat sheet, then tap Reset IDs. Check that overlays respond.',expect:'A fresh frame with detections after reset and a logged settings change.',check:()=>!!latest&&latest.count>0&&events.some(e=>e.event==='SETTING_CHANGED'&&e.testStepId===testState?.step)&&events.some(e=>e.event==='IDS_RESET'&&e.testStepId===testState?.step)},
  {title:'Export diagnostics',instruction:'Tap Export diagnostics. Confirm that a JSON file is saved through the Android file picker.',expect:'Nonempty diagnostic report generated; confirm the Android document save.',check:()=>lastReportSize>0}
 ];
 function refreshGuide(){const g=$('guide');if(!testState||!testState.active){g.hidden=!guideVisible;return}g.hidden=!guideVisible;const st=stepDefs[testState.step],ready=!!st.check();$('stepTitle').textContent=(testState.step+1)+' / '+stepDefs.length+' · '+st.title;$('stepText').textContent=st.instruction;$('stepEvidence').textContent=st.expect+' '+(ready?'Automatic evidence present; confirm visually.':'Waiting for automatic evidence.');$('pass').disabled=!ready;$('fail').disabled=false;$('next').hidden=true}
 function startTest(){action('START_GUIDED_TEST');guideVisible=true;if(testState?.active){refreshGuide();return}testState={id:'test-'+Date.now(),version:V,start:new Date().toISOString(),step:0,active:true,results:[],stepStarted:Date.now()};lastReportSize=0;$('notes').value='';saveLocal(testKey,testState);log('TEST','STEP_STARTED',{step:0});refreshGuide()}
-function recordResult(pass){if(!testState?.active)return;const st=stepDefs[testState.step];if(pass&&!st.check())return;const e={step:testState.step,title:st.title,pass,resultSource:pass?'AUTO_EVIDENCE_PLUS_MANUAL_PASS':'MANUAL_FAIL',durationMs:Date.now()-testState.stepStarted,evidence:latest,notes:sanitize($('notes').value),expected:st.expect};testState.results.push(e);log('TEST_RESULT',pass?'STEP_PASSED':'STEP_FAILED',e);$('notes').value='';if(!pass||testState.step===stepDefs.length-1){testState.active=false;testState.end=new Date().toISOString();testState.overall=pass?'PASS':'FAIL';log('TEST','GUIDED_TEST_FINISHED',{overall:testState.overall});$('stepTitle').textContent='Test '+testState.overall;$('stepText').textContent='Export diagnostics to share the results.';$('stepEvidence').textContent='';$('pass').disabled=true;$('fail').disabled=true}else{testState.step++;if(testState.step===6)lastReportSize=0;testState.stepStarted=Date.now();log('TEST','STEP_STARTED',{step:testState.step})}saveLocal(testKey,testState);refreshGuide()}
-function report(){return {app:'Marker Tracking Lab',platform:'android',cameraBackend:'Camera2',version:V,session,generatedUtc:new Date().toISOString(),summary:{source,settings:settings(),metrics:latest,lastSourceResult,markerGeometry:{centerMm:6,outerMm:10,domeDiameterMm:35.05,domeHeightMm:14.99},testResult:testState?.overall||'UNTESTED',firstFailedStep:testState?.results?.find(r=>!r.pass)?.title||null,errors:events.filter(e=>e.category==='ERROR').length,storageAvailable:saveLocal(traceKey,[...previous,...events].slice(-700))},guidedTest:testState,events:events.filter(e=>e.version===V&&e.session===session),previousSessions:previous.filter(e=>e.version===V&&e.session!==session),eventScope:'Current app version; previous sessions separated'}}
+function recordResult(pass){if(!testState?.active)return;const st=stepDefs[testState.step];if(pass&&!st.check())return;const e={step:testState.step,title:st.title,pass,resultSource:pass?'AUTO_EVIDENCE_PLUS_MANUAL_PASS':'MANUAL_FAIL',durationMs:Date.now()-testState.stepStarted,evidence:latest,notes:sanitize($('notes').value),expected:st.expect};testState.results.push(e);log('TEST_RESULT',pass?'STEP_PASSED':'STEP_FAILED',e);$('notes').value='';if(!pass||testState.step===stepDefs.length-1){testState.active=false;testState.end=new Date().toISOString();testState.overall=pass?'PASS':'FAIL';log('TEST','GUIDED_TEST_FINISHED',{overall:testState.overall});$('stepTitle').textContent='Test '+testState.overall;$('stepText').textContent='Export diagnostics to share the results.';$('stepEvidence').textContent='';$('pass').disabled=true;$('fail').disabled=true}else{testState.step++;if(testState.step===stepDefs.length-1)lastReportSize=0;testState.stepStarted=Date.now();log('TEST','STEP_STARTED',{step:testState.step})}saveLocal(testKey,testState);refreshGuide()}
+function report(){return {app:'Marker Tracking Lab',platform:'android',cameraBackend:'Camera2',version:V,session,generatedUtc:new Date().toISOString(),summary:{source,settings:settings(),cameraCapabilities:cameraCaps,cameraConfig,cameraTelemetry,exposureMetrics,metrics:latest,lastSourceResult,markerGeometry:{centerMm:6,outerMm:10,domeDiameterMm:35.05,domeHeightMm:14.99},testResult:testState?.overall||'UNTESTED',firstFailedStep:testState?.results?.find(r=>!r.pass)?.title||null,errors:events.filter(e=>e.category==='ERROR').length,storageAvailable:saveLocal(traceKey,[...previous,...events].slice(-700))},guidedTest:testState,events:events.filter(e=>e.version===V&&e.session===session),previousSessions:previous.filter(e=>e.version===V&&e.session!==session),eventScope:'Current app version; previous sessions separated'}}
 function freshDiagnostics(){
  if(!window.confirm('Start a fresh diagnostic session? Existing retained event history for this version will be cleared. Export first if you want to keep it. Camera and settings stay unchanged.'))return;
  session=makeSession();epoch=performance.now();seq=0;previous=[];events=[];lastReportSize=0;lastSourceResult=null;saveLocal(traceKey,[]);
@@ -312,8 +452,16 @@ function freshDiagnostics(){
 window.nativeExportResult=(id,ok,code)=>{const item=nativeExports.get(id);nativeExports.delete(id);if(ok){if(code==='SAVED')lastReportSize=item?.bytes||0;log('OPERATION_RESULT',code==='SAVED'?'DOCUMENT_SAVED':'COPY_COMPLETED',{bytes:item?.bytes||0},id);setStatus(code==='SAVED'?'Diagnostics saved':'Diagnostics copied',source!=='none')}else if(code==='SAVE_CANCELED'){log('STATE','EXPORT_CANCELED',{},id);setStatus('Save canceled',source!=='none')}else error('NATIVE_EXPORT_FAILED',Error(code),id);refreshGuide()};
 function exportDiag(copy){const id=action(copy?'COPY_DIAGNOSTICS':'EXPORT_DIAGNOSTICS');log('OPERATION_START','DIAGNOSTIC_EXPORT',{copy},id);try{let content=JSON.stringify(report(),null,2),bytes=new Blob([content]).size;log('OPERATION_RESULT','REPORT_GENERATED',{bytes,copy},id);content=JSON.stringify(report(),null,2);nativeExports.set(id,{bytes:new Blob([content]).size});if(copy)AndroidMarker.copyReport(id,content);else AndroidMarker.exportReport(id,content);refreshGuide()}catch(e){nativeExports.delete(id);error('EXPORT_FAILED',e,id)}}
 $('camera').onclick=startCamera;$('torch').onclick=toggleTorch;$('demo').onclick=startDemo;$('open').onclick=()=>{action('OPEN_PICKER');$('file').click()};$('file').onchange=()=>{const f=$('file').files[0];$('file').value='';if(f)openFile(f)};$('file').addEventListener('cancel',()=>log('STATE','FILE_PICKER_CANCELED'));$('stop').onclick=()=>{action('STOP_SOURCE');stopInternal()};$('reset').onclick=()=>{const id=action('RESET_IDS');tracker.reset();frameTimes=[];log('OPERATION_RESULT','IDS_RESET',{},id);if(source==='photo')tick()};$('full').onclick=async()=>{const id=action('FULLSCREEN');try{if(document.fullscreenElement)await document.exitFullscreen();else if($('monitor').requestFullscreen)await $('monitor').requestFullscreen();else throw Error('Fullscreen is not supported by this browser.');log('OPERATION_RESULT','FULLSCREEN_CHANGED',{active:!!document.fullscreenElement},id)}catch(e){error('FULLSCREEN_FAILED',e,id)}};document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'Exit fullscreen':'Fullscreen'});$('selectFocus').onclick=startFocus;$('clearFocus').onclick=()=>{action('CLEAR_FOCUS');clearFocus('user')};$('fresh').onclick=freshDiagnostics;$('export').onclick=()=>exportDiag(false);$('copy').onclick=()=>exportDiag(true);$('test').onclick=startTest;$('pass').onclick=()=>recordResult(true);$('fail').onclick=()=>recordResult(false);$('cancelTest').onclick=()=>{action('END_TEST');if(testState?.active){testState.active=false;testState.overall='PARTIAL';testState.end=new Date().toISOString();log('TEST_RESULT','TEST_INTERRUPTED');saveLocal(testKey,testState)}guideVisible=false;$('guide').hidden=true};
+$('trackingTab').onclick=()=>cameraTab(false);$('cameraTab').onclick=()=>cameraTab(true);$('camTorch').onclick=toggleTorch;
+$('exposureMode').onchange=()=>changeExposureMode($('exposureMode').value);
+$('aeLock').onchange=()=>{if(!cameraControlsActive())return;cameraDesired.locked=$('aeLock').checked;enqueueCamera('exposure lock',true)};
+$('ev').oninput=()=>{if(!cameraControlsActive())return;cameraDesired.evSteps=Number($('ev').value);$('evOut').textContent=formatEV(cameraDesired.evSteps*cameraCaps.evStep);enqueueCamera('exposure compensation')};
+$('iso').oninput=()=>{if(!cameraControlsActive())return;cameraDesired.iso=Math.round(ExposureAssist.fromLog(Number($('iso').value),cameraCaps.isoMin,cameraCaps.isoMax));$('isoOut').textContent=String(cameraDesired.iso);enqueueCamera('ISO')};
+$('shutter').oninput=()=>{if(!cameraControlsActive())return;cameraDesired.shutterMs=ExposureAssist.fromLog(Number($('shutter').value),cameraCaps.shutterMinMs,cameraCaps.shutterMaxMs);$('shutterOut').textContent=cameraDesired.shutterMs.toFixed(cameraDesired.shutterMs<1?2:1)+' ms';enqueueCamera('shutter time')};
+$('torchLevel').oninput=()=>{if(!cameraControlsActive())return;cameraDesired.torchLevel=Number($('torchLevel').value);$('torchLevelOut').textContent=cameraDesired.torchLevel+'/'+cameraCaps.torchMax;enqueueCamera('torch strength')};
+$('resetCamera').onclick=()=>{if(!cameraControlsActive())return;const c=cameraCaps;assistPaused=false;cameraDesired={mode:'auto',evSteps:0,locked:false,iso:Math.max(c.isoMin,Math.min(c.isoMax,100)),shutterMs:Math.max(c.shutterMinMs,Math.min(c.shutterMaxMs,5)),torchLevel:c.torchDefault,torch:false};syncCameraUI();enqueueCamera('reset camera',true)};
 let prior=settings();for(const k of Object.keys(defaults)){const el=$(k);el.addEventListener('input',()=>syncSettings());el.addEventListener('change',()=>{const s=syncSettings(),id=action('CHANGE_SETTING',{key:k,before:prior[k],after:s[k]});log('OPERATION_RESULT','SETTING_CHANGED',{key:k,before:prior[k],after:s[k]},id);prior=s;if(source==='photo')tick();refreshGuide()})}
 $('defaults').onclick=()=>{const id=action('RESET_SETTINGS',{before:settings()});setSettings();prior=settings();tracker.reset();log('OPERATION_RESULT','SETTINGS_RESET',{after:prior},id);if(source==='photo')tick();refreshGuide()};
-setSettings();showEmpty();orientationState=orientationSnapshot();log('STATE','APP_STARTED',{secure:window.isSecureContext,cameraSupported:typeof AndroidMarker!=='undefined',platform:'android',cameraBackend:'Camera2',orientation:orientationState,diagnosticsScope:'version-specific current session'});if(testState?.active){guideVisible=true;refreshGuide()};
+setSettings();syncCameraUI();showEmpty();orientationState=orientationSnapshot();log('STATE','APP_STARTED',{secure:window.isSecureContext,cameraSupported:typeof AndroidMarker!=='undefined',platform:'android',cameraBackend:'Camera2',orientation:orientationState,diagnosticsScope:'version-specific current session'});if(testState?.active){guideVisible=true;refreshGuide()};
 </script>
 </body></html>

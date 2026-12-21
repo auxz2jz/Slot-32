@@ -6,3 +6,5 @@ F-003: Live tuning bank (brightness, ring contrast, center min/max, dome span), 
 F-004: Use active camera illumination when supported; native Android backend now Camera2 due to browser torchSupported:false in two field reports. Android flash result still requires physical confirmation.
 F-005: Local-only processing, version-specific diagnostics, no camera pixels or marker coordinates in exports; guided tests combine automatic evidence and visual pass/fail.
 Version and hardware verification are independent between platforms.
+
+F-006: Distinguish tracking threshold controls from actual camera exposure. v0.1.1 Android adds capability-gated automatic/assisted/manual exposure and torch strength, reports requested and actual capture settings plus near-white proxy, and inline help. Web source remains unchanged; platform capability differences are expected.

@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 : "${BUILD_TOOLS:?set BUILD_TOOLS to Android build-tools directory}"
 : "${MARKER_KEYSTORE:?set MARKER_KEYSTORE to private signing keystore}"
 : "${MARKER_KEYSTORE_PASSWORD:?set MARKER_KEYSTORE_PASSWORD}"
-out="${APK_OUT:-build/Marker-Tracking-Lab-Android-v0.1.0.apk}"
+out="${APK_OUT:-build/Marker-Tracking-Lab-Android-v0.1.1.apk}"
 mkdir -p build/classes build/dex "$(dirname "$out")"
 if command -v javac >/dev/null; then
   find src -name '*.java' -print0 | xargs -0 javac --release 8 -classpath "$ANDROID_JAR" -d build/classes
